@@ -642,6 +642,10 @@ export function LandingPage({ onLogin }: Props) {
             <a href="/articles/primary-and-non-contributory-endorsement/" className="font-semibold text-brand-700 hover:underline">
               Primary &amp; non-contributory
             </a>
+            {' '}·{' '}
+            <a href="/articles/coi-tracking/" className="font-semibold text-brand-700 hover:underline">
+              COI tracking guide
+            </a>
           </p>
         </div>
       </section>

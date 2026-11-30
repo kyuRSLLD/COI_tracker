@@ -44,7 +44,7 @@ async function createAdmin() {
 
 test('articles seeded from static files into empty DB', async () => {
   const rows = await dbAll<any>('SELECT slug, title, status, position FROM articles ORDER BY position ASC')
-  assert.equal(rows.length, 6)
+  assert.equal(rows.length, 8)
   assert.equal(rows[0].slug, 'pass-workers-comp-audit-subcontractors')
   assert.equal(rows[0].status, 'published')
   for (const r of rows) assert.ok(r.title && r.title.length > 5)
@@ -126,7 +126,7 @@ test('admin CRUD: list, get, create (published), update, delete', async () => {
     const listRes = await fetch(`http://127.0.0.1:${port}/api/admin/articles`, { headers: auth })
     assert.equal(listRes.status, 200)
     const list = await listRes.json()
-    assert.equal(list.articles.length, 6)
+    assert.equal(list.articles.length, 8)
 
     // Get
     const one = list.articles[0]
@@ -243,4 +243,16 @@ test('draft articles are hidden from the hub and from anonymous readers, but sit
   } finally {
     close()
   }
+})
+
+test('article seeder is additive and idempotent on re-runs', async () => {
+  const { seedArticlesIfEmpty } = await import('../src/db/db.ts')
+  const before = await dbAll<any>('SELECT COUNT(*) AS n FROM articles')
+  await seedArticlesIfEmpty()
+  const after = await dbAll<any>('SELECT COUNT(*) AS n FROM articles')
+  assert.equal(Number(before[0].n), Number(after[0].n))
+  const row = await dbGet<any>('SELECT * FROM articles WHERE slug = ?', ['coi-tracking'])
+  assert.ok(row)
+  assert.equal(row.status, 'published')
+  assert.ok(row.body_html.includes('data-youtube-video'))
 })
