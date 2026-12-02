@@ -38,7 +38,7 @@ export const MARKETING_META: Record<string, RouteMeta> = {
   '/about': {
     title: 'About SafeCOI \u2014 Certificate of Insurance Software Built for Contractors',
     description:
-      'SafeCOI was built after managing real subcontractors and losing hours to insurance paperwork. Learn our story, how we collect, organize, and verify COIs, and who we serve.',
+      'SafeCOI was co-founded by Dennis Cho and Kyu Chang after managing real subcontractors and losing hours to insurance paperwork. Learn our story, how we collect, organize, and verify COIs, and who we serve.',
     canonical: 'https://safecoi.com/about',
     ogImage: 'https://safecoi.com/articles/assets/og/about.png',
   },

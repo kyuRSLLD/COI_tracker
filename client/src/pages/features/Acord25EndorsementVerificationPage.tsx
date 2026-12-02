@@ -122,15 +122,7 @@ export function Acord25EndorsementVerificationPage() {
             </Link>
           </div>
         </main>
-        <MarketingFooter
-          links={[
-            { to: '/solutions/subcontractor-coi-tracking', label: 'Sub tracking' },
-            { to: '/industries/remodeling-contractor-compliance', label: 'Remodeling' },
-            { to: '/about', label: 'About' },
-            { to: '/pricing', label: 'Pricing' },
-            { to: '/articles/', label: 'Articles', external: true },
-          ]}
-        />
+        <MarketingFooter />
       </div>
     </>
   )

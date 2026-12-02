@@ -124,15 +124,7 @@ export function RemodelingContractorCompliancePage() {
             </Link>
           </div>
         </main>
-        <MarketingFooter
-          links={[
-            { to: '/solutions/subcontractor-coi-tracking', label: 'Sub tracking' },
-            { to: '/features/acord-25-endorsement-verification', label: 'ACORD 25 verification' },
-            { to: '/about', label: 'About' },
-            { to: '/pricing', label: 'Pricing' },
-            { to: '/articles/', label: 'Articles', external: true },
-          ]}
-        />
+        <MarketingFooter />
       </div>
     </>
   )

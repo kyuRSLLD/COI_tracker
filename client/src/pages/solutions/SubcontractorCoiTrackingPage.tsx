@@ -119,15 +119,7 @@ export function SubcontractorCoiTrackingPage() {
             </Link>
           </div>
         </main>
-        <MarketingFooter
-          links={[
-            { to: '/tools/insurance-clause-generator', label: 'Clause generator' },
-            { to: '/about', label: 'About' },
-            { to: '/pricing', label: 'Pricing' },
-            { to: '/articles/', label: 'Articles', external: true },
-            { to: '/legal/privacy', label: 'Privacy' },
-          ]}
-        />
+        <MarketingFooter />
       </div>
     </>
   )
