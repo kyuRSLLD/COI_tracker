@@ -17,6 +17,7 @@ const defaultLinks: MarketingFooterLink[] = [
   { to: '/features/acord-25-endorsement-verification', label: 'ACORD 25 verification' },
   { to: '/tools/insurance-clause-generator', label: 'Clause generator' },
   { to: '/pricing', label: 'Pricing' },
+  { to: '/about', label: 'About' },
   { to: '/articles/', label: 'Articles', external: true },
 ]
 

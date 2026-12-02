@@ -14,6 +14,7 @@ interface Props {
 const MARKETING_PATHS = new Set([
   '/',
   '/pricing',
+  '/about',
   '/solutions/subcontractor-coi-tracking',
   '/industries/remodeling-contractor-compliance',
   '/features/acord-25-endorsement-verification',
@@ -31,6 +32,7 @@ export function Navbar({ user, onLogout, onOpenAddSub, onOpenUploadCOI }: Props)
     { to: '/solutions/subcontractor-coi-tracking', label: 'Sub tracking' },
     { to: '/features/acord-25-endorsement-verification', label: 'ACORD & endorsements' },
     { to: '/pricing', label: 'Pricing' },
+    { to: '/about', label: 'About' },
     { href: '/articles/', label: 'Articles' },
   ]
 

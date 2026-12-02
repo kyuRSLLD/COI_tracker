@@ -29,6 +29,7 @@ import { RemodelingContractorCompliancePage } from './pages/industries/Remodelin
 import { Acord25EndorsementVerificationPage } from './pages/features/Acord25EndorsementVerificationPage'
 import { InsuranceClauseGeneratorPage } from './pages/tools/InsuranceClauseGeneratorPage'
 import { PricingPage } from './pages/PricingPage'
+import { AboutPage } from './pages/AboutPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 function roleHome(u: User | null): string {
   if (!u) return '/login'
@@ -222,6 +223,7 @@ function App() {
           <Route path="/features/acord-25-endorsement-verification" element={<Acord25EndorsementVerificationPage />} />
           <Route path="/tools/insurance-clause-generator" element={<InsuranceClauseGeneratorPage />} />
           <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route element={sessionStatus === 'checking' ? <SessionChecking /> : sessionStatus === 'error' ? <SessionUnavailable /> : <Outlet />}>
           <Route
             path="/dashboard"

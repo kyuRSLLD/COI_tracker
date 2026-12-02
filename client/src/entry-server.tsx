@@ -8,8 +8,10 @@ import { SubcontractorCoiTrackingPage } from './pages/solutions/SubcontractorCoi
 import { RemodelingContractorCompliancePage } from './pages/industries/RemodelingContractorCompliancePage'
 import { Acord25EndorsementVerificationPage } from './pages/features/Acord25EndorsementVerificationPage'
 import { InsuranceClauseGeneratorPage } from './pages/tools/InsuranceClauseGeneratorPage'
+import { AboutPage } from './pages/AboutPage'
 import { LANDING_FAQS } from './pages/LandingPage'
 import { PRICING_FAQS } from './pages/PricingPage'
+import { ABOUT_FAQS } from './pages/AboutPage'
 
 /**
  * Marketing routes that are pre-rendered to static HTML at build time.
@@ -18,6 +20,7 @@ import { PRICING_FAQS } from './pages/PricingPage'
 const PAGES: Record<string, () => ReactElement> = {
   '/': () => <LandingPage onLogin={() => {}} />,
   '/pricing': () => <PricingPage />,
+  '/about': () => <AboutPage />,
   '/solutions/subcontractor-coi-tracking': () => <SubcontractorCoiTrackingPage />,
   '/industries/remodeling-contractor-compliance': () => <RemodelingContractorCompliancePage />,
   '/features/acord-25-endorsement-verification': () => <Acord25EndorsementVerificationPage />,
@@ -69,6 +72,9 @@ export function structuredData(pathname: string): string {
   }
   if (pathname === '/pricing') {
     return JSON.stringify(faqPage(PRICING_FAQS, url))
+  }
+  if (pathname === '/about') {
+    return JSON.stringify(faqPage(ABOUT_FAQS, url))
   }
   return ''
 }
