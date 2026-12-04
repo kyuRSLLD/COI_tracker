@@ -30,6 +30,7 @@ import { Acord25EndorsementVerificationPage } from './pages/features/Acord25Endo
 import { InsuranceClauseGeneratorPage } from './pages/tools/InsuranceClauseGeneratorPage'
 import { PricingPage } from './pages/PricingPage'
 import { AboutPage } from './pages/AboutPage'
+import { HowItWorksPage } from './pages/HowItWorksPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 function roleHome(u: User | null): string {
   if (!u) return '/login'
@@ -224,6 +225,7 @@ function App() {
           <Route path="/tools/insurance-clause-generator" element={<InsuranceClauseGeneratorPage />} />
           <Route path="/pricing" element={<PricingPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/how-it-works" element={<HowItWorksPage />} />
           <Route element={sessionStatus === 'checking' ? <SessionChecking /> : sessionStatus === 'error' ? <SessionUnavailable /> : <Outlet />}>
           <Route
             path="/dashboard"

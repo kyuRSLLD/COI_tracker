@@ -21,6 +21,7 @@ export const PRERENDERED_PAGES: Record<string, string> = {
   '/': 'home.html',
   '/pricing': 'pricing.html',
   '/about': 'about.html',
+  '/how-it-works': 'how-it-works.html',
   '/solutions/subcontractor-coi-tracking': 'solutions/subcontractor-coi-tracking.html',
   '/industries/remodeling-contractor-compliance': 'industries/remodeling-contractor-compliance.html',
   '/features/acord-25-endorsement-verification': 'features/acord-25-endorsement-verification.html',
@@ -34,6 +35,13 @@ export const MARKETING_META: Record<string, RouteMeta> = {
       'Safecoi is B2B software that helps general contractors collect, organize, and verify subcontractor COIs and endorsements — so your records are audit-ready before anyone steps on site.',
     canonical: 'https://safecoi.com/',
     ogImage: 'https://safecoi.com/articles/assets/og/home.png',
+  },
+  '/how-it-works': {
+    title: 'How SafeCOI Works \u2014 Certificate of Insurance Verification Process',
+    description:
+      'See how SafeCOI validates COIs: upload intake, AI extraction, call and email verification with the insurance company, and audit-ready records. Every step logged.',
+    canonical: 'https://safecoi.com/how-it-works',
+    ogImage: 'https://safecoi.com/articles/assets/og/how-it-works.png',
   },
   '/about': {
     title: 'About SafeCOI \u2014 Certificate of Insurance Software Built for Contractors',
@@ -149,6 +157,7 @@ const EXACT_ROUTES = new Set([
   '/connect-sub',
   '/pricing',
   '/about',
+  '/how-it-works',
   '/solutions/subcontractor-coi-tracking',
   '/industries/remodeling-contractor-compliance',
   '/features/acord-25-endorsement-verification',

@@ -18,6 +18,7 @@ const OUTPUT = {
   '/': 'home.html',
   '/pricing': 'pricing.html',
   '/about': 'about.html',
+  '/how-it-works': 'how-it-works.html',
   '/solutions/subcontractor-coi-tracking': 'solutions/subcontractor-coi-tracking.html',
   '/industries/remodeling-contractor-compliance': 'industries/remodeling-contractor-compliance.html',
   '/features/acord-25-endorsement-verification': 'features/acord-25-endorsement-verification.html',

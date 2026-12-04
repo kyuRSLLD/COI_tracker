@@ -15,6 +15,7 @@ const MARKETING_PATHS = new Set([
   '/',
   '/pricing',
   '/about',
+  '/how-it-works',
   '/solutions/subcontractor-coi-tracking',
   '/industries/remodeling-contractor-compliance',
   '/features/acord-25-endorsement-verification',
@@ -28,7 +29,7 @@ export function Navbar({ user, onLogout, onOpenAddSub, onOpenUploadCOI }: Props)
   const publicNav: Array<
     { label: string; to: string } | { label: string; href: string }
   > = [
-    { href: '/#how-it-works', label: 'How it works' },
+    { to: '/how-it-works', label: 'How it works' },
     { to: '/solutions/subcontractor-coi-tracking', label: 'Sub tracking' },
     { to: '/features/acord-25-endorsement-verification', label: 'ACORD & endorsements' },
     { to: '/pricing', label: 'Pricing' },

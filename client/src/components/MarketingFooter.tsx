@@ -42,7 +42,7 @@ const COLUMNS: Column[] = [
     title: 'Company',
     links: [
       { label: 'About', to: '/about' },
-      { label: 'How it works', to: '/#how-it-works' },
+      { label: 'How it works', to: '/how-it-works' },
       { label: 'Sign in', to: '/login' },
       { label: 'Start free', to: '/login?mode=register' },
     ],

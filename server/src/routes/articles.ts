@@ -130,6 +130,7 @@ function renderHubHtml(articles: ArticleRow[]): string {
       <h3>Company</h3>
       <a href="https://safecoi.com/">Home</a>
       <a href="https://safecoi.com/about">About</a>
+      <a href="https://safecoi.com/how-it-works">How it works</a>
       <a href="https://safecoi.com/login">Sign in</a>
     </div>
   </div>
@@ -232,6 +233,7 @@ function renderArticleHtml(article: ArticleRow): string {
       <h3>Company</h3>
       <a href="https://safecoi.com/">Home</a>
       <a href="https://safecoi.com/about">About</a>
+      <a href="https://safecoi.com/how-it-works">How it works</a>
       <a href="https://safecoi.com/login">Sign in</a>
     </div>
   </div>
@@ -244,7 +246,7 @@ function renderArticleHtml(article: ArticleRow): string {
 }
 
 // Bump when marketing page copy changes so crawlers see a fresh lastmod.
-const MARKETING_LASTMOD = '2026-12-02'
+const MARKETING_LASTMOD = '2026-12-04'
 
 function isoDate(value: string | null | undefined, fallback: string): string {
   if (!value) return fallback
@@ -261,6 +263,7 @@ function renderSitemap(articles: ArticleRow[]): string {
     { loc: 'https://safecoi.com/industries/remodeling-contractor-compliance', changefreq: 'weekly', priority: '0.9', lastmod: MARKETING_LASTMOD },
     { loc: 'https://safecoi.com/pricing', changefreq: 'weekly', priority: '0.8', lastmod: MARKETING_LASTMOD },
     { loc: 'https://safecoi.com/about', changefreq: 'weekly', priority: '0.8', lastmod: MARKETING_LASTMOD },
+    { loc: 'https://safecoi.com/how-it-works', changefreq: 'weekly', priority: '0.9', lastmod: MARKETING_LASTMOD },
     { loc: 'https://safecoi.com/tools/insurance-clause-generator', changefreq: 'weekly', priority: '0.8', lastmod: MARKETING_LASTMOD },
     { loc: 'https://safecoi.com/articles/', changefreq: 'daily', priority: '0.8', lastmod: MARKETING_LASTMOD },
   ]

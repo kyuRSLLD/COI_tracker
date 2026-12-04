@@ -269,7 +269,7 @@ export function AboutPage() {
 
               <div className="mt-10 text-center">
                 <Link
-                  to="/features/acord-25-endorsement-verification"
+                  to="/how-it-works"
                   className="text-sm font-semibold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1.5"
                 >
                   See how verification works <ArrowRight className="h-4 w-4" />
@@ -330,14 +330,15 @@ export function AboutPage() {
                   </div>
                   <h3 className="mt-4 font-bold text-slate-900">Verify &amp; Monitor</h3>
                   <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                    AI reads the ACORD 25, checks Additional Insured, Waiver of Subrogation, and
-                    Primary/Non-Contributory wording, flags gaps, and tracks dates.
+                    AI reads the ACORD 25, then we call and email the insurance company to confirm
+                    the policy is authentic and in force. Endorsement checks, gap flags, and
+                    expiration tracking follow — every contact on the record.
                   </p>
                   <Link
-                    to="/features/acord-25-endorsement-verification"
+                    to="/how-it-works"
                     className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline"
                   >
-                    Endorsement verification →
+                    How verification works →
                   </Link>
                 </div>
               </div>
