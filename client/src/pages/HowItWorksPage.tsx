@@ -15,6 +15,7 @@ import {
   ArrowRight,
   MapPin,
   Lock,
+  Quote,
 } from 'lucide-react'
 import { SEO } from '../components/SEO'
 import { MarketingFooter } from '../components/MarketingFooter'
@@ -352,8 +353,128 @@ export function HowItWorksPage() {
             </div>
           </section>
 
-          {/* FAQ */}
+          {/* Case study & testimonials */}
           <section className="py-20 px-4 sm:px-6 bg-white border-b border-slate-200">
+            <div className="max-w-5xl mx-auto">
+              <div className="text-center max-w-2xl mx-auto">
+                <span className="text-xs font-semibold uppercase tracking-widest text-brand-600">
+                  Real-world results
+                </span>
+                <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-2">
+                  What happens when you stop chasing COIs in spreadsheets
+                </h2>
+                <p className="mt-3 text-slate-600">
+                  How real contractors eliminate audit surprises and cut follow-up time from hours to minutes.
+                </p>
+              </div>
+
+              {/* Case Study Card */}
+              <div className="mt-14 rounded-3xl border-2 border-slate-900 bg-slate-900 text-white p-7 sm:p-10 shadow-xl">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-white/10">
+                  <div className="flex items-center gap-2">
+                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-450 text-slate-950 uppercase tracking-wider">
+                      Founder Case Study
+                    </span>
+                    <span className="text-xs text-slate-400">Northbrook, IL · General Restoration &amp; Remodeling</span>
+                  </div>
+                  <span className="text-xs font-mono text-emerald-400 font-semibold flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4" /> 100% verified on audit day
+                  </span>
+                </div>
+
+                <div className="mt-8 grid md:grid-cols-3 gap-8">
+                  {/* Before */}
+                  <div className="rounded-2xl bg-white/5 border border-white/10 p-6">
+                    <div className="text-xs font-bold uppercase tracking-wider text-rose-400 font-mono">Before SafeCOI</div>
+                    <h3 className="text-lg font-bold text-white mt-2">The spreadsheet scramble</h3>
+                    <p className="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                      Managing 20+ trade subcontractors across multiple jobsites. Certificates lived in email threads, paper folders, and an Excel sheet. Subcontractors submitted whatever they had, often with wrong certificate holders or expired effective dates.
+                    </p>
+                  </div>
+
+                  {/* The Problem / Wake-up */}
+                  <div className="rounded-2xl bg-white/5 border border-white/10 p-6">
+                    <div className="text-xs font-bold uppercase tracking-wider text-amber-400 font-mono">The Audit Shock</div>
+                    <h3 className="text-lg font-bold text-white mt-2">$14,000+ surprise bill</h3>
+                    <p className="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                      A year-end Workers' Comp auditor reviewed the files. Three subcontractors had gaps or unverifiable coverage. The auditor reclassified their labor as payroll, handing over a five-figure premium penalty on the spot.
+                    </p>
+                  </div>
+
+                  {/* After */}
+                  <div className="rounded-2xl bg-brand-950/60 border border-brand-500/40 p-6">
+                    <div className="text-xs font-bold uppercase tracking-wider text-emerald-400 font-mono">With SafeCOI</div>
+                    <h3 className="text-lg font-bold text-white mt-2">Zero missing COIs, $0 penalty</h3>
+                    <p className="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                      Subs upload via QR code in 30 seconds. SafeCOI calls and emails the carrier to verify policy status. When the next audit arrived, the complete compliance log and time-stamped proof were exported in 2 minutes. Full clearance, zero penalties.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Stat pills */}
+                <div className="mt-8 pt-6 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                  <div>
+                    <div className="text-2xl font-extrabold text-white">30 sec</div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">Sub upload time from phone</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-extrabold text-amber-400">1 business day</div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">Average carrier validation</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-extrabold text-emerald-400">$0</div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">Audit penalties since launch</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-extrabold text-white">3+ hrs/wk</div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">Time saved on paperwork</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Testimonials Grid */}
+              <div className="mt-10 grid md:grid-cols-2 gap-6">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-7 flex flex-col justify-between shadow-sm">
+                  <div>
+                    <Quote className="h-8 w-8 text-brand-600 mb-4 opacity-80" />
+                    <p className="text-sm sm:text-base text-slate-700 leading-relaxed italic">
+                      "We used to spend Monday mornings texting subs for updated insurance certificates, and half the time what they sent had the wrong certificate holder or expired dates. With the upload link and carrier verification, our subs actually submit on time and we don't have to wonder if the policy is real."
+                    </p>
+                  </div>
+                  <div className="mt-6 pt-5 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                    <div>
+                      <div className="font-bold text-slate-900 text-sm not-italic">Project Manager</div>
+                      <div>Commercial General Contractor · Chicago, IL</div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-mono text-[11px] font-semibold">
+                      35+ Trade Subs
+                    </span>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-7 flex flex-col justify-between shadow-sm">
+                  <div>
+                    <Quote className="h-8 w-8 text-brand-600 mb-4 opacity-80" />
+                    <p className="text-sm sm:text-base text-slate-700 leading-relaxed italic">
+                      "When our insurance auditor came in, having the actual carrier confirmation logged next to every certificate made all the difference. It wasn't just a piece of paper we downloaded — it was verified proof that the policy was active on the day work started."
+                    </p>
+                  </div>
+                  <div className="mt-6 pt-5 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                    <div>
+                      <div className="font-bold text-slate-900 text-sm not-italic">Managing Partner</div>
+                      <div>Residential Remodeling &amp; Repair · Cook County, IL</div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-mono text-[11px] font-semibold">
+                      Audit Cleared
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* FAQ */}
+          <section className="py-20 px-4 sm:px-6 bg-slate-50 border-b border-slate-200">
             <div className="max-w-3xl mx-auto">
               <div className="text-center">
                 <span className="text-xs font-semibold uppercase tracking-widest text-brand-600">
