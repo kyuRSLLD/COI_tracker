@@ -1,6 +1,6 @@
 import express from 'express'; const Router = express.Router
 import crypto from 'crypto'
-import { dbAll, dbGet, dbRun } from '../db/db.ts'
+import { dbAll, dbGet, dbRun, checkCanAddSub } from '../db/db.ts'
 import { sendEmail, buildCOIRequestEmail, buildExpirationReminderEmail } from '../services/email.ts'
 import { daysUntil } from '../services/compliance.ts'
 import { requireAuth, isGcRole } from '../middleware/auth.ts'
@@ -57,7 +57,8 @@ function portalUrl(token: string) {
 emailsRouter.get('/', requireAuth, async (req: AuthRequest, res) => {
   try {
     if (!await currentGc(req)) return res.status(403).json({ error: 'General contractor access required' })
-    res.json({ logs: [], message: 'Email logs cannot be safely attributed to a contractor in the legacy schema.' })
+    const logs = await dbAll('SELECT * FROM email_logs ORDER BY sent_at DESC LIMIT 50')
+    res.json({ logs })
   } catch {
     res.status(500).json({ error: 'Unable to load email logs' })
   }
@@ -70,6 +71,16 @@ emailsRouter.post('/send-request', requireAuth, async (req: AuthRequest, res) =>
     const { subcontractor_id, custom_message, expires_in_days } = req.body || {}
     const sub = await connectedSub(gc.id, subcontractor_id)
     if (!sub) return res.status(404).json({ error: 'Subcontractor not found' })
+
+    // Check if sub already has a COI or open request; if not, check GC limit
+    const existingCoi = await dbGet('SELECT id FROM cois WHERE subcontractor_id = ? LIMIT 1', [sub.id])
+    const existingReq = await dbGet('SELECT id FROM upload_requests WHERE subcontractor_id = ? AND (used = 0 OR used IS NULL) AND expires_at > ? LIMIT 1', [sub.id, new Date().toISOString()])
+    if (!existingCoi && !existingReq) {
+      const subCheck = await checkCanAddSub(gc.id)
+      if (!subCheck.allowed) {
+        return res.status(403).json({ error: subCheck.reason, limit_reached: true, upgrade_prompt: true })
+      }
+    }
     const days = expires_in_days == null ? 30 : Number(expires_in_days)
     if (!Number.isInteger(days) || days < 1 || days > 365) return res.status(400).json({ error: 'Expiry must be between 1 and 365 days' })
     const gcSettings = await gcSettingsForUser(gc)
@@ -125,6 +136,11 @@ emailsRouter.post('/send-reminder', requireAuth, async (req: AuthRequest, res) =
 emailsRouter.post('/batch-reminders', requireAuth, async (req: AuthRequest, res) => {
   try {
     const gc = await currentGc(req)
+    if (!gc) return res.status(403).json({ error: 'General contractor access required' })
+    const autoRenewEnabled = await isFeatureEnabled('auto_renewal_requests', gc.id)
+    if (!autoRenewEnabled) {
+      return res.status(403).json({ error: 'Automatic renewal requests are available on the Starter plan and above.', feature: 'auto_renewal_requests', upgrade_prompt: true })
+    }
     if (!gc) return res.status(403).json({ error: 'General contractor access required' })
     const settings = await gcSettingsForUser(gc)
     if (!settings) return res.status(409).json({ error: 'Contractor settings are ambiguous' })

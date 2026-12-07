@@ -22,6 +22,7 @@ import { coiFieldsRouter } from './routes/coiFields.ts'
 import { gcCompanyRouter, gcPublicRouter } from './routes/gcCompany.ts'
 import { articlesRouter } from './routes/articles.ts'
 import { agentConfirmationRouter } from './routes/agentConfirmation.ts'
+import { analyticsRouter } from './routes/analytics.ts'
 import { MARKETING_META, PRERENDERED_PAGES, injectMarketingMeta, isKnownRoute, renderNotFoundHtml } from './seo.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -92,6 +93,7 @@ export async function createApp({ maintenanceMode = MAINTENANCE_MODE }: { mainte
   // Express's default 404 echoes the path, which may contain a pasted token.
   app.use('/api/connection-qr', (_req, res) => res.status(404).json({ error: 'Not found' }))
   app.use('/api/agent/v1', agentConfirmationRouter)
+  app.use('/api/analytics', analyticsRouter)
   app.use(articlesRouter)
 
   const clientDist = path.resolve(__dirname, '../../client/dist')

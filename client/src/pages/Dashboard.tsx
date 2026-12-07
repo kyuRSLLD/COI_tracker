@@ -192,6 +192,29 @@ export function Dashboard() {
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 self-start sm:self-center w-full sm:w-auto">
                   <ExpirationBadge status="pending_review" size="sm" showCountdown={false} />
+                  {c.verified_by_safecoi_at ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                      Verified by SafeCOI
+                    </span>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={async () => {
+                        try {
+                          await apiCOIs.requestVerification(c.id)
+                          showToast(`Verification requested ($8) — ${c.company_name}`)
+                          load()
+                        } catch (e: any) {
+                          showToast(e.message || 'Request failed')
+                        }
+                      }}
+                      title="Request human verification ($8 per certificate, billed monthly in arrears)"
+                    >
+                      Request verification ($8)
+                    </Button>
+                  )}
                   {!coiExpiryAllExpired(c.expiration_date, c.review_details?.policies) && (
                     <Button
                       variant="primary"

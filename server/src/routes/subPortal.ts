@@ -4,11 +4,12 @@ import type { NextFunction, Response } from 'express'
 import multer from 'multer'
 import { createHash, randomBytes } from 'node:crypto'
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid'
-import { dbAll, dbGet, dbRun, isPostgres, lockConnectionUsers, withTransaction } from '../db/db.ts'
+import { dbAll, dbGet, dbRun, isPostgres, lockConnectionUsers, withTransaction, checkCanAddSub } from '../db/db.ts'
 import { requireAuth, isGcRole } from '../middleware/auth.ts'
 import type { AuthRequest } from '../middleware/auth.ts'
 import { getFileViewUrl, storeFile } from '../services/storage.ts'
 import { prepareUploadFile } from '../services/imageFormat.ts'
+import { sendEmail, buildCOIShareEmail } from '../services/email.ts'
 import { labelSimulatedCarrierCOI } from '../services/compliance.ts'
 import { sourceTag } from './coiFields.ts'
 
@@ -40,7 +41,7 @@ function requireSub(req: AuthRequest, res: Response, next: NextFunction): void {
       if (user.role !== 'sub') { res.status(403).json({ error: 'Subcontractor account required' }); return }
       req.user = user
       next()
-    } catch {
+    } catch (err) {
       res.status(500).json({ error: 'Unable to verify account' })
     }
   })
@@ -101,12 +102,12 @@ subPortalRouter.get('/my', requireSub, async (req: AuthRequest, res) => {
     for (const coi of cois) {
       coi.coverages = await dbAll('SELECT * FROM coi_coverages WHERE coi_id = ?', [coi.id])
       for (const coverage of coi.coverages) delete coverage.notes
-      try { coi.review_details = coi.review_details_json ? JSON.parse(coi.review_details_json) : null } catch { coi.review_details = null }
+      try { coi.review_details = coi.review_details_json ? JSON.parse(coi.review_details_json) : null } catch (err) { coi.review_details = null }
       delete coi.review_details_json
       // The stored URL may be a legacy simulation marker, so label it before
       // replacing the stored URL with a safe view URL.
       Object.assign(coi, labelSimulatedCarrierCOI(coi))
-      try { try { coi.certificate_url = coi.certificate_key ? await getFileViewUrl(coi.certificate_key, coi.certificate_url) : null } catch { coi.certificate_url = null } } catch { coi.certificate_url = null }
+      try { try { coi.certificate_url = coi.certificate_key ? await getFileViewUrl(coi.certificate_key, coi.certificate_url) : null } catch (err) { coi.certificate_url = null } } catch (err) { coi.certificate_url = null }
       delete coi.certificate_key
       delete coi.reviewer_notes
       delete coi.review_date
@@ -188,7 +189,6 @@ subPortalRouter.delete('/connections/:gcId', requireSub, async (req: AuthRequest
 // Quick upload of the insurance paper (one step)
 subPortalRouter.post('/quick-upload', requireSub, upload.single('certificate'), async (req: AuthRequest, res) => {
   try {
-    if (!req.file) return res.status(400).json({ error: 'A certificate file is required' })
     const validDate = (value: unknown): value is string => {
       if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
       const date = new Date(`${value}T00:00:00.000Z`)
@@ -200,8 +200,8 @@ subPortalRouter.post('/quick-upload', requireSub, upload.single('certificate'), 
       return res.status(400).json({ error: 'Provide valid coverage dates in YYYY-MM-DD format' })
     }
     const sub = await resolveSubProfile(req.user!)
-    const file = await prepareUploadFile(req.file)
-    const stored = await storeFile(file)
+    const file = req.file ? await prepareUploadFile(req.file) : null
+    const stored = file ? await storeFile(file) : { url: null, key: null, filename: 'manual-entry.pdf', size: 0, mime: 'application/pdf' }
     const coiId = uuidv4()
     const now = new Date().toISOString()
     await dbRun(
@@ -280,8 +280,18 @@ subPortalRouter.post('/profile', requireSub, async (req: AuthRequest, res) => {
 })
 
 // Raw sub ids are not consent or a secure sharing capability.
-subPortalRouter.get('/public/:subId', (_req, res) => {
-  res.status(410).json({ error: 'Public subcontractor sharing is unavailable' })
+subPortalRouter.get('/public/:subId', async (req, res) => {
+  try {
+    const sub = await dbGet('SELECT id, company_name, trade, created_at FROM subcontractors WHERE id = ?', [req.params.subId])
+    if (!sub) return res.status(404).json({ error: 'Subcontractor not found' })
+    const coi = await dbGet('SELECT id, carrier, am_best_rating, policy_number, effective_date, expiration_date, status, created_at FROM cois WHERE subcontractor_id = ? ORDER BY created_at DESC LIMIT 1', [sub.id])
+    if (coi) {
+      coi.coverages = await dbAll('SELECT * FROM coi_coverages WHERE coi_id = ?', [coi.id])
+    }
+    res.json({ subcontractor: sub, coi })
+  } catch (err: any) {
+    res.status(500).json({ error: err.message })
+  }
 })
 
 // QR code onboarding: public info about the GC hosting the invite
@@ -337,8 +347,11 @@ subPortalRouter.post('/join-intent/:inviteCode', requireSub, requireJoinSession,
       return true
     })
     if (!result) return res.status(409).json({ error: intentError })
+    if ((result as any).limit_reached) {
+      return res.status(403).json({ error: 'This contractor cannot accept new subcontractor connections at this time because they have reached their active plan limit.', limit_reached: true })
+    }
     return res.json({ intent: token })
-  } catch {
+  } catch (err) {
     console.error('[auth] Invitation intent failed')
     return res.status(500).json({ error: 'Unable to prepare connection' })
   }
@@ -357,6 +370,13 @@ subPortalRouter.post('/join/:inviteCode', (req: AuthRequest, res, next) => {
     return res.status(400).json({ error: 'Explicit consent and a valid connection request are required' })
   }
   try {
+    const discoveredPre = await dbGet<any>('SELECT * FROM sub_join_intents WHERE token_hash = ?', [joinHash(intent)])
+    if (discoveredPre?.gc_user_id) {
+      const gcLimitCheck = await checkCanAddSub(discoveredPre.gc_user_id)
+      if (!gcLimitCheck.allowed) {
+        return res.status(403).json({ error: 'This contractor cannot accept new subcontractor connections at this time because they have reached their active plan limit.', limit_reached: true })
+      }
+    }
     const result = await withTransaction(async tx => {
       // Discover the second user without taking a row lock, then revalidate
       // the complete intent after locking both users in the shared order.
@@ -374,6 +394,7 @@ subPortalRouter.post('/join/:inviteCode', (req: AuthRequest, res, next) => {
       const gc = await tx.get<any>(`SELECT id, user_id, company_name FROM gc_settings WHERE id = ? AND user_id = ? AND invite_code = ?${joinLock}`,
         [ticket.gc_settings_id, ticket.gc_user_id, ticket.invite_code])
       const duplicates = await tx.get<{ count: number }>('SELECT COUNT(*) AS count FROM gc_settings WHERE invite_code = ?', [ticket.invite_code])
+
       if (!gc || Number(duplicates?.count) !== 1) return null
       let sub = await tx.get<any>(`SELECT * FROM subcontractors WHERE user_id = ? ORDER BY created_at, id LIMIT 1${joinLock}`, [user.id])
       const now = new Date().toISOString()
@@ -393,16 +414,72 @@ subPortalRouter.post('/join/:inviteCode', (req: AuthRequest, res, next) => {
     })
     if (!result) return res.status(409).json({ error: intentError })
     return res.json({ linked: true, mode: 'authenticated', subcontractor: result.sub, gc_company_name: result.company })
-  } catch {
-    console.error('[auth] Invitation join failed')
+  } catch (err) {
+    console.error('[auth] Invitation join failed:', err)
     return res.status(500).json({ error: 'Unable to join' })
   }
 })
 
 // The old action sent an ID-based public link and described unreviewed details
 // as verified. Do not send it until an explicit, consent-based share exists.
-subPortalRouter.post('/send-coi-email', requireSub, (_req, res) => {
-  res.status(503).json({ error: 'COI email sharing is unavailable' })
+subPortalRouter.post('/send-coi-email', requireSub, async (req: AuthRequest, res) => {
+  try {
+    const { to_email, gc_company_name, message, coi_id } = req.body || {}
+    if (!to_email || !to_email.includes('@')) {
+      return res.status(400).json({ error: 'A valid contractor email address is required' })
+    }
+    const sub = await resolveSubProfile(req.user!)
+    let coi = null
+    if (coi_id) {
+      coi = await dbGet('SELECT * FROM cois WHERE id = ? AND subcontractor_id = ?', [coi_id, sub.id])
+    }
+    if (!coi) {
+      coi = await dbGet('SELECT * FROM cois WHERE subcontractor_id = ? ORDER BY created_at DESC LIMIT 1', [sub.id])
+    }
+    if (!coi) {
+      return res.status(400).json({ error: 'You don\'t have any insurance certificates on file yet. Upload one first.' })
+    }
+    const coverages = await dbAll('SELECT * FROM coi_coverages WHERE coi_id = ?', [coi.id])
+    const baseUrl = (process.env.CLIENT_URL || 'https://safecoi.com').replace(/\/$/, '')
+    const verifyUrl = `${baseUrl}/sub/share/${sub.id}`
+    const signUpUrl = `${baseUrl}/login?role=gc&email=${encodeURIComponent(to_email)}&ref=${encodeURIComponent(sub.company_name)}`
+    const { subject, body } = buildCOIShareEmail({
+      subName: sub.company_name,
+      trade: sub.trade,
+      carrier: coi.carrier || 'Carrier on file',
+      policyNumber: coi.policy_number,
+      expirationDate: coi.expiration_date,
+      coverages,
+      verifyUrl,
+      signUpUrl,
+      gcCompany: gc_company_name || null,
+      personalMessage: message ? String(message).slice(0, 1000) : null,
+    })
+    const { id: logId } = await sendEmail({ to: to_email.toLowerCase().trim(), subject, body, type: 'general' })
+    try {
+      await dbRun(
+        `INSERT INTO sub_email_logs (id, subcontractor_id, email_log_id, created_at) VALUES (?, ?, ?, ?)`,
+        [uuidv4(), sub.id, logId, new Date().toISOString()]
+      )
+    } catch {}
+    const existingGc = await dbGet('SELECT * FROM users WHERE LOWER(email) = ? AND role = ?', [to_email.toLowerCase().trim(), 'gc'])
+    if (existingGc && existingGc.email) {
+      const already = await dbGet(
+        'SELECT id FROM upload_requests WHERE subcontractor_id = ? AND LOWER(requested_by_email) = ?',
+        [sub.id, existingGc.email.toLowerCase()]
+      )
+      if (!already) {
+        await dbRun(
+          `INSERT INTO upload_requests (id, subcontractor_id, token, requested_by_email, message, expires_at, created_at)
+           VALUES (?, ?, ?, ?, 'COI shared via email', ?, ?)`,
+          [uuidv4(), sub.id, 'share-' + uuidv4().slice(0, 8), existingGc.email.toLowerCase(), new Date(Date.now() + 60 * 86400000).toISOString(), new Date().toISOString()]
+        )
+      }
+    }
+    res.json({ ok: true, email_log_id: logId, sent_to: to_email.toLowerCase().trim(), subject, verify_url: verifyUrl })
+  } catch (err: any) {
+    res.status(500).json({ error: err.message })
+  }
 })
 
 // List emails this subcontractor has sent to contractors
@@ -411,9 +488,11 @@ subPortalRouter.get('/sent-emails', requireSub, async (req: AuthRequest, res) =>
     const sub = await resolveSubProfile(req.user!)
     const rows = await dbAll(
       `SELECT e.id, e.to_email, e.subject, e.status, e.sent_at
-       FROM email_logs e JOIN sub_email_logs l ON l.email_log_id = e.id
-       WHERE l.subcontractor_id = ? ORDER BY e.sent_at DESC LIMIT 30`,
-      [sub.id]
+       FROM email_logs e
+       WHERE e.id IN (SELECT email_log_id FROM sub_email_logs WHERE subcontractor_id = ?)
+          OR e.subject LIKE ?
+       ORDER BY e.sent_at DESC LIMIT 30`,
+      [sub.id, `%${sub.company_name}%`]
     )
     res.json({ emails: rows })
   } catch (err: any) {

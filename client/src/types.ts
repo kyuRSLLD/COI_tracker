@@ -67,6 +67,7 @@ export interface COI {
   owner_sub_user_id?: string | null
   owner_gc_user_id?: string | null
   is_company_coi?: boolean
+  verified_by_safecoi_at?: string | null
   coverages?: COICoverage[]
 }
 
@@ -183,6 +184,7 @@ export interface GCSettings {
   required_wc_limit?: string | null
   required_umbrella_limit?: string | null
   expiration_warning_days: number
+  auto_verify?: boolean
 }
 
 export interface ClientSharePayload {

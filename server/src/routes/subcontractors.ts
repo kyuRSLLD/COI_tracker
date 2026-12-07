@@ -1,6 +1,6 @@
 import express from 'express'; const Router = express.Router
 import { v4 as uuidv4 } from 'uuid'
-import { dbAll, dbGet, dbRun } from '../db/db.ts'
+import { dbAll, dbGet, dbRun, checkCanAddSub } from '../db/db.ts'
 import { computeSubcontractorStatus, labelSimulatedCarrierCOI } from '../services/compliance.ts'
 import { requireAuth, isGcRole, type AuthRequest } from '../middleware/auth.ts'
 import { getFileViewUrl } from '../services/storage.ts'
@@ -164,6 +164,19 @@ subcontractorsRouter.get('/:id', async (req: AuthRequest, res) => {
 subcontractorsRouter.post('/', async (req: AuthRequest, res) => {
   try {
     const { company_name, trade, contact_person, phone, email, address, notes, status } = req.body || {}
+
+    // Check active sub limit for GC's plan
+    const check = await checkCanAddSub(req.user!.id)
+    if (!check.allowed) {
+      return res.status(403).json({
+        error: check.reason,
+        limit_reached: true,
+        current: check.current,
+        limit: check.limit,
+        plan: check.plan,
+        upgrade_prompt: true,
+      })
+    }
     if (notes != null) return res.status(403).json({ error: 'Subcontractor notes cannot be saved by a general contractor' })
     if (!company_name || !trade) {
       return res.status(400).json({ error: 'Company name and trade are required' })

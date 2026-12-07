@@ -172,6 +172,11 @@ export const apiCOIs = {
       method: 'POST',
       body: JSON.stringify(notes ? { notes } : {}),
     }),
+  requestVerification: (id: string, notes?: string) =>
+    request<{ success: boolean; request: any }>(`/api/cois/${id}/request-verification`, {
+      method: 'POST',
+      body: JSON.stringify(notes ? { notes } : {}),
+    }),
   delete: (id: string) => request<{ success: boolean }>(`/api/cois/${id}`, { method: 'DELETE' }),
   expiring: (days = 30) => request<{ alerts: any[]; window_days: number }>(`/api/cois/alerts/expiring?days=${days}`),
 }
@@ -324,6 +329,15 @@ export const apiAdmin = {
     request<{ url: string }>(`/api/admin/cois/${id}/certificate-url`),
   deleteCoi: (id: string) =>
     request<{ success: boolean; id: string }>(`/api/admin/cois/${id}`, { method: 'DELETE' }),
+  getVerifications: (status?: string) =>
+    request<{ requests: any[]; counts: Record<string, number> }>(`/api/admin/verifications${status ? `?status=${status}` : ''}`),
+  updateVerification: (id: string, body: { status: string; reviewer_notes?: string; time_spent_minutes?: number }) =>
+    request<{ request: any }>(`/api/admin/verifications/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  toggleManagedCompliance: (companyId: string, enabled: boolean) =>
+    request<{ success: boolean; has_managed_compliance: boolean }>(`/api/admin/companies/${companyId}/managed-compliance`, {
+      method: 'PUT',
+      body: JSON.stringify({ enabled }),
+    }),
 }
 
 // Subcontractor portal

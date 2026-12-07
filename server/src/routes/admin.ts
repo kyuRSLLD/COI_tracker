@@ -53,8 +53,27 @@ adminRouter.get('/overview', requireAdmin, async (req, res) => {
     const verifiedCoisRow = await dbGet<{ count: number }>("SELECT COUNT(*) AS count FROM cois WHERE status = 'compliant'")
     const mrrRow = await dbGet<{ total: number }>(`SELECT COALESCE(SUM(mrr), 0) AS total FROM companies c WHERE status = 'active' ${companyFilter}`)
     const payingRow = await dbGet<{ count: number }>(`SELECT COUNT(*) AS count FROM companies c WHERE status = 'active' AND mrr > 0 ${companyFilter}`)
-    const mrr = Number(mrrRow?.total || 0)
+    const baseMrr = Number(mrrRow?.total || 0)
     const paying = Number(payingRow?.count || 0)
+
+    // Calculate managed compliance add-on revenue ($4/active sub, $149 min)
+    const mcCompanies = await dbAll<any>(
+      `SELECT c.id, c.owner_user_id,
+              (SELECT COUNT(DISTINCT g.subcontractor_id) FROM gc_sub_connections g WHERE g.gc_user_id = c.owner_user_id) AS active_subs
+       FROM companies c WHERE c.status = 'active' AND c.has_managed_compliance = 1 ${companyFilter}`
+    )
+    const managedComplianceMrr = mcCompanies.reduce((sum, comp) => sum + Math.max(149, Number(comp.active_subs || 0) * 4), 0)
+
+    // Calculate verified COI usage revenue this month ($8/cert)
+    const startOfMonth = new Date()
+    startOfMonth.setDate(1)
+    startOfMonth.setHours(0, 0, 0, 0)
+    const verifUsageRow = await dbGet<{ count: number }>(
+      `SELECT COUNT(*) AS count FROM coi_verification_requests WHERE status = 'verified' AND verified_at >= ?`,
+      [startOfMonth.toISOString()]
+    )
+    const verifiedCoiMrr = (Number(verifUsageRow?.count || 0)) * 8
+    const mrr = baseMrr + managedComplianceMrr + verifiedCoiMrr
     const plans = await dbAll<{ plan: string; count: number; total_mrr: number }>(
       `SELECT plan, COUNT(*) AS count, COALESCE(SUM(mrr), 0) AS total_mrr
        FROM companies c WHERE 1=1 ${companyFilter} GROUP BY plan ORDER BY total_mrr DESC`
@@ -96,6 +115,9 @@ adminRouter.get('/overview', requireAdmin, async (req, res) => {
       revenue: {
         mrr,
         arr: mrr * 12,
+        base_mrr: baseMrr,
+        managed_compliance_mrr: managedComplianceMrr,
+        verified_coi_mrr: verifiedCoiMrr,
         paying_subscribers: paying,
         arpu: paying > 0 ? Math.round(mrr / paying) : 0,
         plan_breakdown: plans.map((p) => ({
@@ -103,7 +125,13 @@ adminRouter.get('/overview', requireAdmin, async (req, res) => {
           count: Number(p.count),
           mrr: Number(p.total_mrr),
         })),
-        available_plans: Object.entries(PLAN_PRICES).map(([plan, price]) => ({ plan, price })),
+        available_plans: [
+          { plan: 'Free', price: 0, annual_price: 0, max_active_subs: 10, max_users: 1 },
+          { plan: 'Starter', price: 29, annual_price: 290, max_active_subs: 50, max_users: 2 },
+          { plan: 'Pro', price: 79, annual_price: 790, max_active_subs: 150, max_users: 'Unlimited' },
+          { plan: 'Business', price: 179, annual_price: 1790, max_active_subs: 400, max_users: 'Unlimited' },
+          { plan: 'Subcontractor', price: 0, annual_price: 0, max_active_subs: 0, max_users: 1 },
+        ],
       },
       platform: {
         companies: Number(companiesRow?.count || 0),
@@ -535,9 +563,16 @@ adminRouter.post('/cois/:id/validate', requireAdmin, async (req, res) => {
       return res.status(400).json({ error: 'This certificate has expired and cannot be validated' })
     }
     await dbRun(
-      `UPDATE cois SET status = 'compliant', review_date = ?, reviewer_notes = COALESCE(?, reviewer_notes), updated_at = ?
+      `UPDATE cois SET status = 'compliant', review_date = ?, verified_by_safecoi_at = ?, reviewer_notes = COALESCE(?, reviewer_notes), updated_at = ?
        WHERE id = ?`,
-      [now, notes ?? null, now, req.params.id],
+      [now, now, notes ?? null, now, req.params.id],
+    )
+    // Also resolve any pending verification request for this certificate
+    await dbRun(
+      `UPDATE coi_verification_requests SET status = 'verified', reviewer_notes = COALESCE(?, reviewer_notes),
+       time_spent_minutes = CASE WHEN time_spent_minutes = 0 THEN 15 ELSE time_spent_minutes END,
+       verified_at = ?, updated_at = ? WHERE coi_id = ? AND status = 'pending'`,
+      [notes ?? null, now, now, req.params.id]
     )
     const rev = await dbGet<{ details_json: string }>('SELECT details_json FROM coi_field_reviews WHERE coi_id = ?', [req.params.id])
     if (rev?.details_json) {
@@ -983,6 +1018,101 @@ adminRouter.post('/email-settings/test', requireAdmin, async (req, res) => {
         error: cfg.last_test_error,
       },
     })
+  } catch (err: any) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
+// List Verified COI queue
+adminRouter.get('/verifications', requireAdmin, async (req, res) => {
+  try {
+    const { status, limit = 100, offset = 0 } = req.query as any
+    let sql = `
+      SELECT vr.id, vr.coi_id, vr.gc_user_id, vr.company_id, vr.status, vr.reviewer_notes,
+             vr.time_spent_minutes, vr.verified_at, vr.fee_cents, vr.created_at, vr.updated_at,
+             c.carrier, c.am_best_rating, c.policy_number, c.effective_date, c.expiration_date,
+             c.certificate_key, c.certificate_name, c.certificate_url, c.verified_by_safecoi_at,
+             s.company_name AS sub_company_name, s.trade, s.email AS sub_email, s.phone AS sub_phone, s.contact_person AS sub_contact,
+             comp.name AS gc_company_name, u_gc.email AS gc_email
+      FROM coi_verification_requests vr
+      JOIN cois c ON c.id = vr.coi_id
+      LEFT JOIN subcontractors s ON s.id = c.subcontractor_id
+      LEFT JOIN companies comp ON comp.id = vr.company_id OR comp.owner_user_id = vr.gc_user_id
+      LEFT JOIN users u_gc ON u_gc.id = vr.gc_user_id
+    `
+    const params: any[] = []
+    if (status && status !== 'all') {
+      sql += ' WHERE vr.status = ?'
+      params.push(status)
+    }
+    sql += ' ORDER BY vr.created_at DESC LIMIT ? OFFSET ?'
+    params.push(Number(limit) || 100, Number(offset) || 0)
+
+    const requests = await dbAll(sql, params)
+    const counts = await dbAll<{ status: string; count: number }>(
+      'SELECT status, COUNT(*) AS count FROM coi_verification_requests GROUP BY status'
+    )
+    const countMap: Record<string, number> = { pending: 0, verified: 0, failed: 0, all: 0 }
+    for (const row of counts) {
+      countMap[row.status] = Number(row.count)
+      countMap.all += Number(row.count)
+    }
+
+    res.json({ requests, counts: countMap })
+  } catch (err: any) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
+// Update a verification request (staff action: verified, failed, notes, time_spent)
+adminRouter.put('/verifications/:id', requireAdmin, async (req: AuthRequest, res) => {
+  try {
+    const { status, reviewer_notes, time_spent_minutes } = req.body || {}
+    if (!['pending', 'verified', 'failed', 'in_review'].includes(status)) {
+      return res.status(400).json({ error: 'status must be pending, verified, failed, or in_review' })
+    }
+    const target = await dbGet<any>('SELECT * FROM coi_verification_requests WHERE id = ?', [req.params.id])
+    if (!target) return res.status(404).json({ error: 'Verification request not found' })
+
+    const now = new Date().toISOString()
+    const verifiedAt = status === 'verified' ? now : null
+
+    await dbRun(
+      `UPDATE coi_verification_requests
+       SET status = ?, reviewer_notes = COALESCE(?, reviewer_notes),
+           time_spent_minutes = COALESCE(?, time_spent_minutes),
+           reviewer_user_id = ?, verified_at = COALESCE(?, verified_at), updated_at = ?
+       WHERE id = ?`,
+      [status, reviewer_notes ?? null, time_spent_minutes ?? null, req.user!.id, verifiedAt, now, req.params.id]
+    )
+
+    if (status === 'verified') {
+      await dbRun(
+        `UPDATE cois SET status = 'compliant', verified_by_safecoi_at = ?, reviewer_notes = COALESCE(?, reviewer_notes), updated_at = ?
+         WHERE id = ?`,
+        [now, reviewer_notes ?? null, now, target.coi_id]
+      )
+    } else if (status === 'failed') {
+      await dbRun(
+        `UPDATE cois SET status = 'needs_revision', reviewer_notes = COALESCE(?, reviewer_notes), updated_at = ?
+         WHERE id = ?`,
+        [reviewer_notes ?? null, now, target.coi_id]
+      )
+    }
+
+    const updated = await dbGet('SELECT * FROM coi_verification_requests WHERE id = ?', [req.params.id])
+    res.json({ request: updated })
+  } catch (err: any) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
+// Toggle Managed Compliance for a company
+adminRouter.put('/companies/:id/managed-compliance', requireAdmin, async (req, res) => {
+  try {
+    const enabled = req.body?.enabled ? 1 : 0
+    await dbRun('UPDATE companies SET has_managed_compliance = ? WHERE id = ?', [enabled, req.params.id])
+    res.json({ success: true, has_managed_compliance: enabled === 1 })
   } catch (err: any) {
     res.status(500).json({ error: err.message })
   }

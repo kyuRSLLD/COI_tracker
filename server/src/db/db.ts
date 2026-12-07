@@ -42,14 +42,48 @@ function sqliteRun(db: sqlite3.Database, sql: string, params: any[] = []): Promi
 }
 
 export const PLAN_PRICES: Record<string, number> = {
-  'Free Demo': 0,
+  Free: 0,
+  Starter: 29,
+  Pro: 79,
+  Business: 179,
+  Enterprise: 0,
   Subcontractor: 0,
-  'General Contractor': 10,
-  'Pro GC': 29,
+  // Legacy aliases
+  'Free Demo': 0,
+  'General Contractor': 29,
+  'Pro GC': 79,
 }
 
-export function planToMRR(plan: string): number {
-  return PLAN_PRICES[plan] ?? 10
+export const PLAN_ANNUAL_PRICES: Record<string, number> = {
+  Free: 0,
+  Starter: 290,
+  Pro: 790,
+  Business: 1790,
+  Enterprise: 0,
+  Subcontractor: 0,
+  'Free Demo': 0,
+  'General Contractor': 290,
+  'Pro GC': 790,
+}
+
+export const PLAN_LIMITS: Record<string, { maxActiveSubs: number; maxUsers: number }> = {
+  Free: { maxActiveSubs: 10, maxUsers: 1 },
+  Starter: { maxActiveSubs: 50, maxUsers: 2 },
+  Pro: { maxActiveSubs: 150, maxUsers: Infinity },
+  Business: { maxActiveSubs: 400, maxUsers: Infinity },
+  Enterprise: { maxActiveSubs: Infinity, maxUsers: Infinity },
+  Subcontractor: { maxActiveSubs: 0, maxUsers: 1 },
+  'Free Demo': { maxActiveSubs: 10, maxUsers: 1 },
+  'General Contractor': { maxActiveSubs: 50, maxUsers: 2 },
+  'Pro GC': { maxActiveSubs: 150, maxUsers: Infinity },
+}
+
+export function planToMRR(plan: string, legacyPrice?: number | null): number {
+  if (legacyPrice != null && Number.isFinite(legacyPrice) && legacyPrice > 0) {
+    return Number(legacyPrice)
+  }
+  if (plan === 'Subcontractor' || plan === 'Free' || plan === 'Free Demo' || plan === 'Enterprise') return 0
+  return PLAN_PRICES[plan] ?? 29
 }
 
 function getPgPool(): pg.Pool {
@@ -497,6 +531,46 @@ export async function initDatabase(): Promise<void> {
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS plan_features (
+      id TEXT PRIMARY KEY,
+      feature_key TEXT NOT NULL,
+      plan TEXT NOT NULL,
+      enabled INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL,
+      UNIQUE(feature_key, plan)
+    );
+    CREATE TABLE IF NOT EXISTS company_feature_overrides (
+      company_id TEXT NOT NULL,
+      feature_key TEXT NOT NULL,
+      enabled INTEGER NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (company_id, feature_key)
+    );
+    CREATE TABLE IF NOT EXISTS coi_verification_requests (
+      id TEXT PRIMARY KEY,
+      coi_id TEXT NOT NULL,
+      gc_user_id TEXT NOT NULL,
+      company_id TEXT,
+      status TEXT NOT NULL DEFAULT 'pending',
+      reviewer_user_id TEXT,
+      reviewer_notes TEXT,
+      time_spent_minutes INTEGER DEFAULT 0,
+      verified_at TEXT,
+      fee_cents INTEGER DEFAULT 800,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_coi_verif_req_coi ON coi_verification_requests(coi_id);
+    CREATE INDEX IF NOT EXISTS idx_coi_verif_req_status ON coi_verification_requests(status);
+    CREATE TABLE IF NOT EXISTS price_test_events (
+      id TEXT PRIMARY KEY,
+      variant TEXT NOT NULL,
+      event_name TEXT NOT NULL,
+      session_id TEXT,
+      user_id TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_price_test_events_variant ON price_test_events(variant);
   `
 
   await dbExec(schema)
@@ -627,6 +701,128 @@ export async function initDatabase(): Promise<void> {
     ) AND (is_test IS NULL OR is_test = 0)`)
   } catch (e: any) {
     console.warn('[db] test-companies auto-flag warning:', e?.message)
+  }
+
+  try {
+    for (const [col, def] of [
+      ['legacy_price', 'REAL'],
+      ['is_legacy', 'INTEGER DEFAULT 0'],
+      ['billing_cycle', "TEXT DEFAULT 'monthly'"],
+      ['auto_verify', 'INTEGER DEFAULT 0'],
+      ['has_managed_compliance', 'INTEGER DEFAULT 0'],
+      ['active_sub_limit', 'INTEGER'],
+    ] as const) {
+      if (isPostgres) {
+        await dbRun(`ALTER TABLE companies ADD COLUMN IF NOT EXISTS ${col} ${def}`)
+      } else {
+        const columns = await dbAll<{ name: string }>('PRAGMA table_info(companies)')
+        if (!columns.some((entry) => entry.name === col)) {
+          try { await dbRun(`ALTER TABLE companies ADD COLUMN ${col} ${def}`) } catch {}
+        }
+      }
+    }
+    for (const [col, def] of [
+      ['verified_by_safecoi_at', 'TEXT'],
+      ['verified_by_user_id', 'TEXT'],
+      ['verification_notes', 'TEXT'],
+    ] as const) {
+      if (isPostgres) {
+        await dbRun(`ALTER TABLE cois ADD COLUMN IF NOT EXISTS ${col} ${def}`)
+      } else {
+        const columns = await dbAll<{ name: string }>('PRAGMA table_info(cois)')
+        if (!columns.some((entry) => entry.name === col)) {
+          try { await dbRun(`ALTER TABLE cois ADD COLUMN ${col} ${def}`) } catch {}
+        }
+      }
+    }
+    if (isPostgres) {
+      await dbRun(`ALTER TABLE subcontractors ADD COLUMN IF NOT EXISTS is_archived INTEGER DEFAULT 0`)
+    } else {
+      const columns = await dbAll<{ name: string }>('PRAGMA table_info(subcontractors)')
+      if (!columns.some((entry) => entry.name === 'is_archived')) {
+        try { await dbRun('ALTER TABLE subcontractors ADD COLUMN is_archived INTEGER DEFAULT 0') } catch {}
+      }
+    }
+  } catch (e: any) {
+    console.warn('[db] pricing columns migration warning:', e?.message)
+  }
+
+  // Seed plan_features table if empty
+  try {
+    const existingFeatures = await dbGet<{ count: number }>('SELECT COUNT(*) AS count FROM plan_features')
+    if (!existingFeatures || Number(existingFeatures.count) === 0) {
+      const now = new Date().toISOString()
+      for (const [featureKey, plansMap] of Object.entries(PLAN_FEATURES_MATRIX)) {
+        for (const [plan, enabled] of Object.entries(plansMap)) {
+          await dbRun(
+            `INSERT INTO plan_features (id, feature_key, plan, enabled, created_at)
+             VALUES (?, ?, ?, ?, ?)
+             ON CONFLICT(feature_key, plan) DO UPDATE SET enabled = excluded.enabled`,
+            [uuidv4(), featureKey, plan, enabled ? 1 : 0, now]
+          )
+        }
+      }
+    }
+  } catch (e: any) {
+    console.warn('[db] plan_features seed warning:', e?.message)
+  }
+
+  // Grandfather existing customers:
+  // Customers already paying keep their current price for life on closest new plan
+  try {
+    await dbRun(
+      `UPDATE companies SET plan = 'Starter', legacy_price = 10, is_legacy = 1, mrr = 10
+       WHERE (plan = 'General Contractor' OR (mrr > 0 AND mrr <= 10))
+         AND (is_legacy IS NULL OR is_legacy = 0)
+         AND plan NOT IN ('Subcontractor', 'Free')`
+    )
+    await dbRun(
+      `UPDATE companies SET plan = 'Pro', legacy_price = 29, is_legacy = 1, mrr = 29
+       WHERE (plan = 'Pro GC' OR mrr = 29)
+         AND (is_legacy IS NULL OR is_legacy = 0)
+         AND plan NOT IN ('Subcontractor', 'Free')`
+    )
+    await dbRun(
+      `UPDATE companies SET plan = 'Business', legacy_price = 59, is_legacy = 1, mrr = 59
+       WHERE mrr = 59 AND (is_legacy IS NULL OR is_legacy = 0)`
+    )
+    await dbRun("UPDATE companies SET plan = 'Free', mrr = 0 WHERE plan = 'Free Demo'")
+
+    // Send grandfathering notice email (recorded in email_logs)
+    const legacyCompanies = await dbAll<{ id: string; name: string; plan: string; legacy_price: number; owner_user_id: string }>(
+      'SELECT id, name, plan, legacy_price, owner_user_id FROM companies WHERE is_legacy = 1 AND legacy_price > 0'
+    )
+    for (const comp of legacyCompanies) {
+      if (comp.owner_user_id) {
+        const owner = await dbGet<{ email: string; name: string }>('SELECT email, name FROM users WHERE id = ?', [comp.owner_user_id])
+        if (owner?.email) {
+          const alreadyNotified = await dbGet<{ id: string }>(
+            "SELECT id FROM email_logs WHERE to_email = ? AND subject LIKE '%Grandfathered pricing%' LIMIT 1",
+            [owner.email]
+          )
+          if (!alreadyNotified) {
+            await dbRun(
+              `INSERT INTO email_logs (id, to_email, subject, body, type, status, sent_at)
+               VALUES (?, ?, ?, ?, 'plan_notice', 'sent', ?)`,
+              [
+                uuidv4(),
+                owner.email,
+                'Important update to your SafeCOI account: Grandfathered pricing & new features',
+                `Hello ${owner.name || 'there'},
+
+We are updating SafeCOI plans to new tiers with expanded subcontractor limits and new features. As an existing customer, your current rate of $${comp.legacy_price}/month is locked in for life on your new ${comp.plan} plan.
+
+Thank you for being an early partner,
+The SafeCOI Team`,
+                new Date().toISOString(),
+              ]
+            )
+          }
+        }
+      }
+    }
+  } catch (e: any) {
+    console.warn('[db] grandfathering migration warning:', e?.message)
   }
 
   try {
@@ -866,4 +1062,152 @@ async function seedEmailSettingsIfEmpty(): Promise<void> {
     ['default', 'gmail', 'Capital Restoration', 'backoffice@capitalcrestoration.com', null, 'smtp.gmail.com', 587, 0, null, null, 0, now, now]
   )
   console.log('[db] seeded default email settings')
+}
+
+export const PLAN_FEATURES_MATRIX: Record<string, Record<string, boolean>> = {
+  sub_upload_link: { Free: true, Starter: true, Pro: true, Business: true, Enterprise: true, 'General Contractor': true, 'Pro GC': true },
+  coi_storage_reminders: { Free: true, Starter: true, Pro: true, Business: true, Enterprise: true, 'General Contractor': true, 'Pro GC': true },
+  ai_check: { Free: false, Starter: true, Pro: true, Business: true, Enterprise: true, 'General Contractor': true, 'Pro GC': true },
+  auto_renewal_requests: { Free: false, Starter: true, Pro: true, Business: true, Enterprise: true, 'General Contractor': true, 'Pro GC': true },
+  project_requirements: { Free: false, Starter: false, Pro: true, Business: true, Enterprise: true, 'General Contractor': false, 'Pro GC': true },
+  endorsement_checks: { Free: false, Starter: false, Pro: true, Business: true, Enterprise: true, 'General Contractor': false, 'Pro GC': true },
+  deficiency_notices: { Free: false, Starter: false, Pro: true, Business: true, Enterprise: true, 'General Contractor': false, 'Pro GC': true },
+  audit_export: { Free: false, Starter: false, Pro: true, Business: true, Enterprise: true, 'General Contractor': false, 'Pro GC': true },
+  payment_hold_flag: { Free: false, Starter: false, Pro: false, Business: true, Enterprise: true, 'General Contractor': false, 'Pro GC': false },
+  quickbooks_procore_integration: { Free: false, Starter: false, Pro: false, Business: true, Enterprise: true, 'General Contractor': false, 'Pro GC': false },
+  priority_support: { Free: false, Starter: false, Pro: false, Business: true, Enterprise: true, 'General Contractor': false, 'Pro GC': false },
+}
+
+export async function getActiveSubCount(gcUserId: string): Promise<number> {
+  const now = new Date().toISOString()
+  const row = await dbGet<{ count: number }>(
+    `SELECT COUNT(DISTINCT s.id) AS count
+     FROM subcontractors s
+     JOIN gc_sub_connections g ON g.subcontractor_id = s.id
+     WHERE g.gc_user_id = ?
+       AND s.status != 'archived'
+       AND COALESCE(s.is_archived, 0) = 0
+       AND (
+         EXISTS (
+           SELECT 1 FROM cois c
+           WHERE c.subcontractor_id = s.id
+             AND (c.owner_gc_user_id = ? OR c.owner_sub_user_id = s.user_id)
+         )
+         OR EXISTS (
+           SELECT 1 FROM upload_requests ur
+           WHERE ur.subcontractor_id = s.id
+             AND (ur.used = 0 OR ur.used IS NULL)
+             AND ur.expires_at > ?
+         )
+       )`,
+    [gcUserId, gcUserId, now]
+  )
+  return Number(row?.count || 0)
+}
+
+export async function getCompanySubLimit(gcUserId: string): Promise<{
+  plan: string
+  maxActiveSubs: number
+  maxUsers: number
+  isLegacy: boolean
+  legacyPrice: number | null
+}> {
+  const company = await dbGet<{ plan: string; is_legacy: number; legacy_price: number }>(
+    'SELECT plan, is_legacy, legacy_price FROM companies WHERE owner_user_id = ? ORDER BY created_at DESC LIMIT 1',
+    [gcUserId]
+  )
+  const plan = company?.plan || 'Free'
+  const limits = PLAN_LIMITS[plan] || PLAN_LIMITS['Free']
+  return {
+    plan,
+    maxActiveSubs: limits.maxActiveSubs,
+    maxUsers: limits.maxUsers,
+    isLegacy: Boolean(company?.is_legacy),
+    legacyPrice: company?.legacy_price ?? null,
+  }
+}
+
+export async function checkCanAddSub(gcUserId: string): Promise<{
+  allowed: boolean
+  current: number
+  limit: number
+  plan: string
+  reason?: string
+}> {
+  const [{ plan, maxActiveSubs }, current] = await Promise.all([
+    getCompanySubLimit(gcUserId),
+    getActiveSubCount(gcUserId),
+  ])
+  if (current >= maxActiveSubs) {
+    return {
+      allowed: false,
+      current,
+      limit: maxActiveSubs,
+      plan,
+      reason: `You have reached the limit of ${maxActiveSubs} active subcontractors on the ${plan} plan. Please upgrade your plan to add more subcontractors.`,
+    }
+  }
+  return {
+    allowed: true,
+    current,
+    limit: maxActiveSubs,
+    plan,
+  }
+}
+
+export async function isFeatureEnabled(featureKey: string, companyIdOrPlan: string): Promise<boolean> {
+  let plan = companyIdOrPlan
+  const comp = await dbGet<{ id: string; plan: string }>(
+    'SELECT id, plan FROM companies WHERE id = ? OR owner_user_id = ? LIMIT 1',
+    [companyIdOrPlan, companyIdOrPlan]
+  )
+  if (comp) {
+    plan = comp.plan
+    const override = await dbGet<{ enabled: number }>(
+      'SELECT enabled FROM company_feature_overrides WHERE company_id = ? AND feature_key = ?',
+      [comp.id, featureKey]
+    )
+    if (override !== undefined) return override.enabled === 1
+  }
+  const row = await dbGet<{ enabled: number }>(
+    'SELECT enabled FROM plan_features WHERE plan = ? AND feature_key = ?',
+    [plan, featureKey]
+  )
+  if (row !== undefined) return row.enabled === 1
+  return Boolean(PLAN_FEATURES_MATRIX[featureKey]?.[plan])
+}
+
+export async function getCompanyFeatures(companyIdOrUserId: string): Promise<Record<string, boolean>> {
+  const comp = await dbGet<{ id: string; plan: string }>(
+    'SELECT id, plan FROM companies WHERE id = ? OR owner_user_id = ? LIMIT 1',
+    [companyIdOrUserId, companyIdOrUserId]
+  )
+  const plan = comp?.plan || 'Free'
+  const companyId = comp?.id
+
+  const overrides = companyId
+    ? await dbAll<{ feature_key: string; enabled: number }>(
+        'SELECT feature_key, enabled FROM company_feature_overrides WHERE company_id = ?',
+        [companyId]
+      )
+    : []
+  const overrideMap = new Map(overrides.map(o => [o.feature_key, o.enabled === 1]))
+
+  const dbPlanFeatures = await dbAll<{ feature_key: string; enabled: number }>(
+    'SELECT feature_key, enabled FROM plan_features WHERE plan = ?',
+    [plan]
+  )
+  const dbMap = new Map(dbPlanFeatures.map(f => [f.feature_key, f.enabled === 1]))
+
+  const result: Record<string, boolean> = {}
+  for (const featureKey of Object.keys(PLAN_FEATURES_MATRIX)) {
+    if (overrideMap.has(featureKey)) {
+      result[featureKey] = overrideMap.get(featureKey)!
+    } else if (dbMap.has(featureKey)) {
+      result[featureKey] = dbMap.get(featureKey)!
+    } else {
+      result[featureKey] = Boolean(PLAN_FEATURES_MATRIX[featureKey]?.[plan])
+    }
+  }
+  return result
 }

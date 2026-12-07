@@ -219,6 +219,15 @@ coisRouter.post('/', upload.single('certificate'), async (req: AuthRequest, res)
     const created = await dbGet(`SELECT c.* FROM cois c WHERE c.id = ? AND ${writeAccess}`,
       [id, req.user!.id, req.user!.id])
     if (!created) return res.status(404).json({ error: 'COI not found' })
+    // Auto-verify if GC has enabled auto-verification setting
+    const gcComp = await dbGet<any>('SELECT id, auto_verify FROM companies WHERE owner_user_id = ? LIMIT 1', [req.user!.id])
+    if (gcComp?.auto_verify) {
+      await dbRun(
+        `INSERT INTO coi_verification_requests (id, coi_id, gc_user_id, company_id, status, fee_cents, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 'pending', 800, ?, ?)`,
+        [uuidv4(), id, req.user!.id, gcComp.id, now, now]
+      )
+    }
     res.status(201).json({ coi: await publicCOI(created) })
   } catch (err: any) {
     res.status(500).json({ error: err.message })
@@ -350,6 +359,36 @@ coisRouter.delete('/:id', async (req: AuthRequest, res) => {
     const deleted = await deleteOwnedGcCOI(req.params.id, req.user!.id)
     if (!deleted) return res.status(404).json({ error: 'COI not found' })
     res.json({ success: true })
+  } catch (err: any) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
+// Request Verified COI service ($8 per certificate)
+coisRouter.post('/:id/request-verification', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const coi = await dbGet<any>('SELECT * FROM cois WHERE id = ?', [req.params.id])
+    if (!coi) return res.status(404).json({ error: 'Certificate not found' })
+    if (req.user!.role === 'sub') {
+      return res.status(403).json({ error: 'Subcontractors are never charged for verification' })
+    }
+    const existing = await dbGet<any>(
+      "SELECT * FROM coi_verification_requests WHERE coi_id = ? AND status IN ('pending', 'in_review')",
+      [coi.id]
+    )
+    if (existing) {
+      return res.json({ success: true, message: 'Verification already in progress', request: existing })
+    }
+    const reqId = uuidv4()
+    const now = new Date().toISOString()
+    const comp = await dbGet<any>('SELECT id FROM companies WHERE owner_user_id = ? LIMIT 1', [req.user!.id])
+    await dbRun(
+      `INSERT INTO coi_verification_requests (id, coi_id, gc_user_id, company_id, status, fee_cents, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'pending', 800, ?, ?)`,
+      [reqId, coi.id, req.user!.id, comp?.id || null, now, now]
+    )
+    const request = await dbGet('SELECT * FROM coi_verification_requests WHERE id = ?', [reqId])
+    res.json({ success: true, message: 'Verification requested ($8 per certificate)', request })
   } catch (err: any) {
     res.status(500).json({ error: err.message })
   }

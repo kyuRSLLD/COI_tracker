@@ -51,9 +51,9 @@ export const MARKETING_META: Record<string, RouteMeta> = {
     ogImage: 'https://safecoi.com/articles/assets/og/about.png',
   },
   '/pricing': {
-    title: 'SafeCOI Pricing \u2014 Free for Your First Six Months',
+    title: 'SafeCOI Pricing \u2014 Simple, Transparent Plans for General Contractors',
     description:
-      'Collect, verify, and monitor subcontractor COIs. Free for your first six months, no credit card required \u2014 then $10/month. Subcontractors never pay.',
+      'Four straightforward plans: Free up to 10 subs, Starter $29/mo up to 50 subs, Pro $79/mo up to 150 subs, Business $179/mo up to 400 subs. Subcontractors never pay.',
     canonical: 'https://safecoi.com/pricing',
     ogImage: 'https://safecoi.com/articles/assets/og/pricing.png',
   },

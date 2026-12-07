@@ -5,7 +5,7 @@ import { Button } from '../components/Button'
 import { useContext, useState, useEffect, useLayoutEffect, useRef } from 'react'
 import type { ComponentProps } from 'react'
 import { useLocation, Link } from 'react-router-dom'
-import { Plus, Search, FileText, Edit2, Trash2, Upload, ChevronDown, ChevronRight, Check, Eye, Download } from 'lucide-react'
+import { Plus, Search, FileText, Edit2, Trash2, Upload, ChevronDown, ChevronRight, Check, Eye, Download, ShieldCheck } from 'lucide-react'
 import type { Subcontractor, GCSettings, COI } from '../types'
 import { ApiError, apiCoiFields, apiSubcontractors, apiCOIs, apiSettings, getToken, SESSION_CHANGED_EVENT, SESSION_EXPIRED_EVENT } from '../api'
 import { ExpirationBadge } from '../components/ExpirationBadge'
@@ -613,6 +613,29 @@ function SessionSubcontractorsPage({ sessionToken }: { sessionToken: string }) {
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 self-start sm:self-center w-full sm:w-auto">
                         {c.simulated_carrier_connect ? <span className="text-amber-800 font-semibold text-xs">Simulated — not verified</span> : <ExpirationBadge status={c.status} showCountdown={false} size="sm" />}
+                        {c.verified_by_safecoi_at ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                            Verified by SafeCOI
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await apiCOIs.requestVerification(c.id)
+                                showToast(`Verification requested ($8) — ${c.carrier || 'COI'}`)
+                                load()
+                              } catch (e: any) {
+                                showToast(e.message || 'Request failed')
+                              }
+                            }}
+                            title="Request human verification ($8 per certificate, billed monthly in arrears)"
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200"
+                          >
+                            Request verification ($8)
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => void openFieldsReview(c)}

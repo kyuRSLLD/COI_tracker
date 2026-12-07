@@ -2,7 +2,7 @@ import express from 'express'
 const Router = express.Router
 import bcrypt from 'bcryptjs'
 import { v4 as uuidv4 } from 'uuid'
-import { dbGet, dbRun, dbAll, withTransaction } from '../db/db.ts'
+import { dbGet, dbRun, dbAll, withTransaction, planToMRR, getActiveSubCount, getCompanySubLimit, getCompanyFeatures } from '../db/db.ts'
 import { signToken, requireAuth } from '../middleware/auth.ts'
 import type { AuthRequest } from '../middleware/auth.ts'
 import { clearLoginAttempts, consumeLoginAttempt, normalizeLoginEmail, requestIp } from '../services/loginRateLimit.ts'
@@ -111,6 +111,25 @@ authRouter.post('/register', async (req, res) => {
       if (phoneFormatted) await tx.run(
         'INSERT INTO user_phones (id, user_id, phone, label, is_primary, created_at) VALUES (?, ?, ?, ?, 1, ?)',
         [uuidv4(), id, phoneFormatted, 'mobile', now])
+      if (finalRole === 'gc') {
+        const compId = uuidv4()
+        const selectedPlan = typeof req.body?.plan === 'string' && ['Free', 'Starter', 'Pro', 'Business'].includes(req.body.plan) ? req.body.plan : 'Free'
+        const compName = company_name || (fullName + ' Construction')
+        const mrr = planToMRR(selectedPlan)
+        await tx.run(
+          `INSERT INTO companies (id, name, plan, mrr, status, owner_user_id, created_at, is_test)
+           VALUES (?, ?, ?, ?, 'active', ?, ?, 0)`,
+          [compId, compName, selectedPlan, mrr, id, now]
+        )
+        // If price test variant was provided, log conversion
+        if (req.body?.price_test_variant === '29' || req.body?.price_test_variant === '49') {
+          await tx.run(
+            `INSERT INTO price_test_events (id, variant, event_name, user_id, created_at)
+             VALUES (?, ?, 'signup', ?, ?)`,
+            [uuidv4(), req.body.price_test_variant, id, now]
+          )
+        }
+      }
     })
     const user = { id, email: normalizedEmail, name: fullName, first_name: fn || null, last_name: ln || null, phone: phoneFormatted, role: finalRole, subcontractor_id: subId }
     const token = signToken(user)
@@ -157,7 +176,35 @@ authRouter.get('/me', requireAuth, async (req: AuthRequest, res) => {
     ])
     if (!user) return res.status(404).json({ error: 'User not found' })
     const phones = await dbAll('SELECT id, phone, label, is_primary, created_at FROM user_phones WHERE user_id = ? ORDER BY is_primary DESC, created_at ASC', [req.user!.id])
-    res.json({ user: { ...user, phones } })
+
+    let company: any = null
+    let activeSubCount = 0
+    let subLimit = 10
+    let features: Record<string, boolean> = {}
+
+    if (user.role === 'gc' || user.role === 'pro_gc') {
+      company = await dbGet('SELECT * FROM companies WHERE owner_user_id = ? ORDER BY created_at DESC LIMIT 1', [req.user!.id])
+      activeSubCount = await getActiveSubCount(req.user!.id)
+      const limits = await getCompanySubLimit(req.user!.id)
+      subLimit = limits.maxActiveSubs
+      features = await getCompanyFeatures(company?.id || req.user!.id)
+    }
+
+    res.json({
+      user: {
+        ...user,
+        phones,
+        company,
+        plan: company?.plan || (user.role === 'sub' ? 'Subcontractor' : 'Free'),
+        is_legacy: Boolean(company?.is_legacy),
+        legacy_price: company?.legacy_price ?? null,
+        active_sub_count: activeSubCount,
+        active_sub_limit: subLimit,
+        features,
+        auto_verify: Boolean(company?.auto_verify),
+        has_managed_compliance: Boolean(company?.has_managed_compliance),
+      },
+    })
   } catch {
     console.error('[auth] Profile lookup failed')
     res.status(500).json({ error: 'Unable to load account' })
@@ -251,6 +298,26 @@ authRouter.patch('/phones/:id/primary', requireAuth, async (req: AuthRequest, re
     await dbRun('UPDATE users SET phone = ? WHERE id = ?', [target.phone, req.user!.id])
     const phones = await dbAll('SELECT id, phone, label, is_primary, created_at FROM user_phones WHERE user_id = ? ORDER BY is_primary DESC, created_at ASC', [req.user!.id])
     res.json({ phones })
+  } catch (err: any) {
+    res.status(500).json({ error: err.message })
+  }
+})
+
+authRouter.get('/features', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const limits = await getCompanySubLimit(req.user!.id)
+    const activeSubCount = await getActiveSubCount(req.user!.id)
+    const features = await getCompanyFeatures(req.user!.id)
+    res.json({
+      plan: limits.plan,
+      is_legacy: limits.isLegacy,
+      legacy_price: limits.legacyPrice,
+      max_active_subs: limits.maxActiveSubs,
+      max_users: limits.maxUsers,
+      active_sub_count: activeSubCount,
+      limit_reached: activeSubCount >= limits.maxActiveSubs,
+      features,
+    })
   } catch (err: any) {
     res.status(500).json({ error: err.message })
   }

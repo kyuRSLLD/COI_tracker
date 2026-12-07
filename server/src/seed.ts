@@ -440,6 +440,10 @@ export async function seed() {
   )
   if (horizonSub) {
     await dbRun(`UPDATE cois SET owner_sub_user_id = ? WHERE subcontractor_id = ?`, ['00000000-0000-4000-8000-000000000003', horizonSub.id])
+    await dbRun(`UPDATE subcontractors SET user_id = ? WHERE id = ?`, ['00000000-0000-4000-8000-000000000003', horizonSub.id])
+  }
+  if (blueRidgeSub) {
+    await dbRun(`UPDATE subcontractors SET user_id = ? WHERE id = ?`, ['00000000-0000-4000-8000-000000000004', blueRidgeSub.id])
   }
   await dbRun(
     `INSERT INTO users (id, email, password_hash, name, first_name, last_name, phone, company_name, role, created_at, subcontractor_id)

@@ -1,6 +1,6 @@
 import express from 'express'
 import { createHash, randomBytes } from 'node:crypto'
-import { isPostgres, lockConnectionUsers, withTransaction } from '../db/db.ts'
+import { isPostgres, lockConnectionUsers, withTransaction, checkCanAddSub } from '../db/db.ts'
 import { requireAuth, isGcRole, type AuthRequest } from '../middleware/auth.ts'
 
 export const subConnectionQrRouter = express.Router()
@@ -50,6 +50,19 @@ subConnectionQrRouter.post('/', async (req: AuthRequest, res) => {
 subConnectionQrRouter.post('/redeem', async (req: AuthRequest, res) => {
   if (!isGcRole(req.user!.role)) return res.status(403).json({ error: 'GC account required' })
   if (!validToken(req.body?.token)) return res.status(400).json({ error: 'Invalid connection code' })
+
+  // Check active sub limit for GC
+  const subCheck = await checkCanAddSub(req.user!.id)
+  if (!subCheck.allowed) {
+    return res.status(403).json({
+      error: subCheck.reason,
+      limit_reached: true,
+      current: subCheck.current,
+      limit: subCheck.limit,
+      plan: subCheck.plan,
+      upgrade_prompt: true,
+    })
+  }
   try {
     const result = await withTransaction(async tx => {
       const tokenHash = hashToken(req.body.token)

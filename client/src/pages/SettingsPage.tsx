@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useState, useEffect, useRef } from 'react'
 import {
   Save, Lock, Check, QrCode, Copy, RefreshCw, Printer, ExternalLink,
-  Phone, Plus, Trash2, Star, Mail,
+  Phone, Plus, Trash2, Star, Mail, ShieldCheck,
 } from 'lucide-react'
 import type { GCSettings, UserPhone } from '../types'
 import { apiSettings, apiChangePassword, apiQrInvite, apiRegenerateQrInvite, apiPhones, apiMe, ApiError } from '../api'
@@ -475,6 +475,41 @@ export function SettingsPage() {
           <div>
             <label className="block text-[11px] font-semibold text-slate-600 mb-1">Required additional-insured endorsement wording</label>
             <textarea rows={3} value={settings.additional_insured_wording || ''} onChange={(e) => setSettings({ ...settings, additional_insured_wording: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-slate-200" />
+          </div>
+        </div>
+
+        {/* Certificate Verification Services (Add-on) */}
+        <div className="bg-white rounded-3xl p-7 border border-slate-200 shadow-card space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <h2 className="text-sm font-bold text-slate-900">Certificate Verification Services</h2>
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Verified by SafeCOI ( / cert)
+            </span>
+          </div>
+
+          <p className="text-xs text-slate-500 leading-relaxed">
+            SafeCOI compliance staff manually contacts the insurance agent or carrier to confirm active policy status, verify additional insured status, and check waiver endorsements.
+          </p>
+
+          <div className="flex items-start gap-3 p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+            <input
+              id="auto-verify-checkbox"
+              type="checkbox"
+              checked={Boolean(settings.auto_verify)}
+              onChange={(e) => setSettings({ ...settings, auto_verify: e.target.checked })}
+              className="mt-1 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer"
+            />
+            <label htmlFor="auto-verify-checkbox" className="text-xs cursor-pointer select-none space-y-1">
+              <div className="font-semibold text-slate-900">
+                Auto-verify all incoming certificates ( per cert)
+              </div>
+              <div className="text-slate-500 leading-normal">
+                When enabled, any new COI uploaded by a subcontractor automatically enters our human verification queue and is billed in arrears at /certificate. When disabled, you can manually click <strong>Request verification ()</strong> on any certificate from your dashboard.
+              </div>
+            </label>
           </div>
         </div>
 

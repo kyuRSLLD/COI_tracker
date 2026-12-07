@@ -64,6 +64,98 @@ function faqPage(faqs: Array<{ q: string; a: string }>, url: string) {
   }
 }
 
+function pricingSoftwareApplication() {
+  return {
+    '@type': 'SoftwareApplication',
+    '@id': 'https://safecoi.com/#software',
+    name: 'SafeCOI',
+    url: 'https://safecoi.com/pricing',
+    applicationCategory: 'BusinessApplication',
+    applicationSubCategory: 'Certificate of Insurance Validation Software',
+    operatingSystem: 'Web, iOS, Android (PWA)',
+    description: 'AI-powered Certificate of Insurance (COI) tracking, automated ACORD 25 verification, and compliance management for general contractors. Not affiliated with Safeco Insurance.',
+    offers: [
+      {
+        '@type': 'Offer',
+        name: 'Free',
+        price: '0',
+        priceCurrency: 'USD',
+        description: 'Up to 10 active subcontractors, 1 team user. Sub upload links, COI storage, and automated expiration reminders. Free forever.',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: '0',
+          priceCurrency: 'USD',
+          billingDuration: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Starter',
+        price: '29',
+        priceCurrency: 'USD',
+        description: 'Up to 50 active subcontractors, 2 team users. AI check (limits, dates, additional insured) and automated renewal requests. $29/mo or $290/yr (2 months free).',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: '29',
+          priceCurrency: 'USD',
+          billingDuration: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Pro',
+        price: '79',
+        priceCurrency: 'USD',
+        description: 'Up to 150 active subcontractors, unlimited team users. Project insurance requirements, endorsement checks (CG 20 10 / CG 20 37 / WOS / P&NC), deficiency notices, and audit export. $79/mo or $790/yr.',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: '79',
+          priceCurrency: 'USD',
+          billingDuration: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Business',
+        price: '179',
+        priceCurrency: 'USD',
+        description: 'Up to 400 active subcontractors, unlimited team users. Payment-hold flags, QuickBooks & Procore integrations, and priority support. $179/mo or $1,790/yr.',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: '179',
+          priceCurrency: 'USD',
+          billingDuration: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Verified COI Add-On',
+        price: '8',
+        priceCurrency: 'USD',
+        description: 'Human verification of certificate with carrier/broker and endorsement audit. Billed in arrears at $8 per certificate.',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: '8',
+          priceCurrency: 'USD',
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Managed Compliance Add-On',
+        price: '4',
+        priceCurrency: 'USD',
+        description: 'Complete hands-off compliance. Staff chases missing COIs and fixes deficiencies with subs. $4 per active sub per month ($149 minimum).',
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: '4',
+          priceCurrency: 'USD',
+          billingDuration: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MON' },
+        },
+      },
+    ],
+  }
+}
+
 /**
  * Route-specific JSON-LD built from the same FAQ arrays the page renders, so the
  * markup can never drift from the visible copy.
@@ -74,7 +166,13 @@ export function structuredData(pathname: string): string {
     return JSON.stringify(faqPage(LANDING_FAQS, url))
   }
   if (pathname === '/pricing') {
-    return JSON.stringify(faqPage(PRICING_FAQS, url))
+    return JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': [
+        pricingSoftwareApplication(),
+        faqPage(PRICING_FAQS, url),
+      ],
+    })
   }
   if (pathname === '/about') {
     return JSON.stringify(faqPage(ABOUT_FAQS, url))

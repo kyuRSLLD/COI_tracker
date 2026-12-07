@@ -24,7 +24,8 @@ settingsRouter.get('/', async (req: AuthRequest, res) => {
     }
     const u = await dbGet<any>('SELECT company_name, name FROM users WHERE id = ?', [req.user!.id])
     if (!s.company_name) s.company_name = u?.company_name || u?.name || null
-    res.json({ settings: s })
+    const comp = await dbGet<any>('SELECT auto_verify FROM companies WHERE owner_user_id = ? LIMIT 1', [req.user!.id])
+    res.json({ settings: { ...s, auto_verify: Boolean(comp?.auto_verify) } })
   } catch (err: any) {
     res.status(500).json({ error: err.message })
   }
@@ -79,6 +80,10 @@ settingsRouter.put('/', async (req: AuthRequest, res) => {
           req.user!.id,
         ]
       )
+    }
+    if (req.body?.auto_verify !== undefined) {
+      const av = req.body.auto_verify ? 1 : 0
+      await dbRun('UPDATE companies SET auto_verify = ? WHERE owner_user_id = ?', [av, req.user!.id])
     }
     const updated = await dbGet('SELECT * FROM gc_settings WHERE user_id = ? ORDER BY updated_at DESC, id LIMIT 1', [req.user!.id])
     res.json({ settings: updated })
