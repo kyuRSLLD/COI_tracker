@@ -259,8 +259,8 @@ export function LandingPage({ onLogin }: Props) {
               <h3 className="text-xl font-bold text-slate-900 mt-4">General Contractor</h3>
               <p className="text-xs text-slate-500 mt-1">Collect · View · Monitor · Share</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold font-['JetBrains_Mono'] bg-emerald-50 text-emerald-800 border border-emerald-200">6 months free</span>
-                <span className="inline-block px-2 py-1 rounded-full text-xs font-bold font-['JetBrains_Mono'] text-slate-400 line-through decoration-2">$10/month</span>
+                <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold font-['JetBrains_Mono'] bg-emerald-50 text-emerald-800 border border-emerald-200">Free up to 10 subs</span>
+                <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold font-['JetBrains_Mono'] text-brand-700 bg-brand-50 border border-brand-200">Plans from $29/mo</span>
               </div>
               <ul className="mt-5 space-y-2 text-xs text-slate-700">
                 <li className="flex gap-2"><span>✓</span><span>Request COIs with personalized magic links</span></li>
@@ -278,7 +278,7 @@ export function LandingPage({ onLogin }: Props) {
               </div>
               <h3 className="text-xl font-bold text-slate-900 mt-4">Subcontractor</h3>
               <p className="text-xs text-slate-500 mt-1">Upload · Confirm · Stay active</p>
-              <div className="mt-3"><span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold font-['JetBrains_Mono'] bg-sky-50 text-sky-800 border border-sky-200">Free for subcontractors</span></div>
+              <div className="mt-3"><span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold font-['JetBrains_Mono'] bg-sky-50 text-sky-800 border border-sky-200">100% Free · subs never pay</span></div>
               <ul className="mt-5 space-y-2 text-xs text-slate-700">
                 <li className="flex gap-2"><span>✓</span><span>Open the link — no app, no password</span></li>
                 <li className="flex gap-2"><span>✓</span><span>Enter policy #, carrier, limits in a 4-step wizard</span></li>
