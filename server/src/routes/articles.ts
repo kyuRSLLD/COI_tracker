@@ -106,7 +106,7 @@ function renderHubHtml(articles: ArticleRow[]): string {
     <h2>Verify every COI your subs send — automatically.</h2>
     <p>Read-and-check verification for ACORD 25 certificates and endorsements, expiration tracking, and client-safe compliance reports.</p>
     <div class="btn-row"><a class="btn" href="https://safecoi.com/login?mode=register">Start free</a></div>
-    <p class="band-note">Free for your first six months. No credit card.</p>
+    <p class="band-note">Free for up to 10 subcontractors. No credit card required. Subcontractors never pay.</p>
   </div></div>
 </section>
 </main>
@@ -209,7 +209,7 @@ function renderArticleHtml(article: ArticleRow): string {
     <h2>Validate every COI your subs send you — automatically.</h2>
     <p>Read-and-check verification for ACORD 25 certificates and endorsements, expiration tracking, and client-safe compliance reports.</p>
     <div class="btn-row"><a class="btn" href="https://safecoi.com/login?mode=register">Start free</a></div>
-    <p class="band-note">Free for your first six months. No credit card.</p>
+    <p class="band-note">Free for up to 10 subcontractors. No credit card required. Subcontractors never pay.</p>
   </div></div>
 </section>
 </main>

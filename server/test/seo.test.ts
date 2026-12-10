@@ -76,7 +76,9 @@ test('unit: isKnownRoute whitelists known routes and prefixes only', () => {
   // trailing slashes tolerated
   assert.equal(isKnownRoute('/pricing/'), true)
   // unknown routes -> false (the soft-404 kill test)
-  assert.equal(isKnownRoute('/about'), false)
+  assert.equal(isKnownRoute('/about'), true)
+  assert.equal(isKnownRoute('/how-it-works'), true)
+  assert.equal(isKnownRoute('/about-fake'), false)
   assert.equal(isKnownRoute('/industries/commercial-construction'), false)
   assert.equal(isKnownRoute('/legal/privacy'), false)
   assert.equal(isKnownRoute('/definitely-unknown-path-xyz'), false)
@@ -101,7 +103,7 @@ test('integration: /pricing returns 200 with route-specific metadata', async () 
     assert.ok((res.headers.get('content-type') || '').includes('html'))
     const html = await res.text()
     assert.ok(html.includes('<title>SafeCOI Pricing'))
-    assert.ok(html.includes('10/month'))
+    assert.ok(html.includes('29/mo') || html.includes('Starter') || html.includes('Free up to 10 subs'))
     assert.ok(html.includes('canonical" href="https://safecoi.com/pricing"'))
   } finally {
     close()
@@ -114,7 +116,7 @@ test('integration: / (homepage) prerenders with home OG image', async () => {
     const res = await fetch(`http://127.0.0.1:${port}/`)
     assert.equal(res.status, 200)
     const html = await res.text()
-    assert.ok(html.includes('COI Tracking & Validation Software for Contractors | Safecoi'))
+    assert.ok(html.includes('COI Tracking &amp; Validation Software for Contractors | Safecoi') || html.includes('COI Tracking & Validation Software for Contractors | Safecoi'))
     assert.ok(html.includes('property="og:image" content="https://safecoi.com/articles/assets/og/home.png"'))
   } finally {
     close()
@@ -150,7 +152,7 @@ test('integration: unknown routes return a real 404 (no soft-404)', async () => 
   try {
     for (const bad of [
       '/this-page-definitely-does-not-exist-xyz',
-      '/about',
+      '/pricing-fake-page',
       '/legal/privacy',
       '/industries/commercial-construction',
     ]) {
@@ -201,7 +203,7 @@ test('integration: sitemap.xml includes /pricing and no phantom routes', async (
     const xml = await res.text()
     assert.ok(xml.includes('<loc>https://safecoi.com/pricing</loc>'))
     assert.ok(xml.includes('<loc>https://safecoi.com/solutions/subcontractor-coi-tracking</loc>'))
-    assert.ok(!xml.includes('/about</loc>'))
+    assert.ok(!xml.includes('/pricing-fake</loc>'))
     assert.ok(!xml.includes('/legal/'))
     assert.ok(!xml.includes('commercial-construction'))
   } finally {

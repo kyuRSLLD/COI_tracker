@@ -34,7 +34,7 @@ export const ABOUT_FAQS = [
   },
   {
     q: 'How much does SafeCOI cost?',
-    a: 'The General Contractor plan is free for your first six months with no credit card required. After that it is $10 per month, month-to-month, cancel anytime. Your compliance records are always exportable.',
+    a: 'SafeCOI has four straightforward plans for general contractors: Free forever for up to 10 active subcontractors, Starter ($29/mo, up to 50 subs), Pro ($79/mo, up to 150 subs), and Business ($179/mo, up to 400 subs). Annual billing includes 2 months free. Subcontractors never pay anything to upload or store their certificates.',
   },
 ]
 
@@ -72,7 +72,7 @@ export function AboutPage() {
                   to="/login?mode=register"
                   className="bg-amber-450 hover:bg-amber-500 text-brand-950 font-bold px-6 py-3 rounded-lg text-sm transition"
                 >
-                  Start free for 6 months →
+                  Start free →
                 </Link>
                 <Link
                   to="/pricing"
@@ -412,8 +412,7 @@ export function AboutPage() {
                     <p className="mt-1 text-sm text-slate-600 leading-relaxed">
                       We rebuilt the tool as a cloud application on <strong>safecoi.com</strong> with
                       AI-assisted ACORD reading, endorsement checking, QR onboarding, and shareable
-                      compliance reports — free for your first six months so contractors can try it
-                      on a real job.
+                      compliance reports — with a free plan for up to 10 active subcontractors so contractors can try it on a real job without a credit card.
                     </p>
                   </div>
                 </div>
@@ -508,7 +507,7 @@ export function AboutPage() {
                     </p>
                   </div>
                   <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-full px-3 py-1 self-start whitespace-nowrap">
-                    from $10/mo after trial
+                    from $29/mo (free for 10 subs)
                   </span>
                 </div>
 
@@ -563,7 +562,7 @@ export function AboutPage() {
                     </div>
                   </div>
                   <div className="text-center md:text-right shrink-0">
-                    <p className="text-xs text-slate-500">Free first 6 months · no credit card</p>
+                    <p className="text-xs text-slate-500">Free forever for up to 10 subs · no credit card</p>
                     <Link
                       to="/login?mode=register"
                       className="mt-2 inline-block bg-brand-600 hover:bg-brand-700 text-white font-bold px-6 py-3 rounded-lg text-sm transition"
@@ -618,7 +617,7 @@ export function AboutPage() {
                 Try SafeCOI on your next job
               </h2>
               <p className="mt-3 text-slate-300 text-base sm:text-lg">
-                Free for your first six months. No credit card. Subcontractors never pay.
+                Free for up to 10 subcontractors. No credit card required. Subcontractors never pay.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <Link

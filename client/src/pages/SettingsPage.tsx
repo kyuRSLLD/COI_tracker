@@ -504,10 +504,10 @@ export function SettingsPage() {
             />
             <label htmlFor="auto-verify-checkbox" className="text-xs cursor-pointer select-none space-y-1">
               <div className="font-semibold text-slate-900">
-                Auto-verify all incoming certificates ( per cert)
+                Auto-verify all incoming certificates ($8 per cert)
               </div>
               <div className="text-slate-500 leading-normal">
-                When enabled, any new COI uploaded by a subcontractor automatically enters our human verification queue and is billed in arrears at /certificate. When disabled, you can manually click <strong>Request verification ()</strong> on any certificate from your dashboard.
+                When enabled, any new COI uploaded by a subcontractor automatically enters our human verification queue and is billed in arrears at $8/certificate. When disabled, you can manually click <strong>Request verification ($8)</strong> on any certificate from your dashboard.
               </div>
             </label>
           </div>

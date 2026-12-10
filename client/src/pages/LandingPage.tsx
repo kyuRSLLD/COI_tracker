@@ -32,7 +32,7 @@ export const LANDING_FAQS = [
   },
   {
     q: 'How does pricing work?',
-    a: 'SafeCOI is free for subcontractors, with no fee to upload or keep their certificates on file. General Contractors get their first six months free — no credit card required — then pay $10 per month to see every subcontractor COI connected to them and optionally share compliance reports with clients. Growing teams can choose the Pro GC plan at $29 per month for unlimited projects, subcontractors, and exports. No contracts — cancel anytime.',
+    a: 'SafeCOI has four straightforward plans for general contractors: Free forever for up to 10 active subcontractors, Starter (9/mo, up to 50 subs), Pro (9/mo, up to 150 subs), and Business (79/mo, up to 400 subs). Annual billing includes 2 months free. Subcontractors never pay anything to submit or view their certificates. Optional human verification add-ons ( per certificate check, or  per active sub/month for full managed compliance) are available on any paid plan.',
   },
   {
     q: 'How do I onboard subcontractors?',
@@ -116,7 +116,7 @@ export function LandingPage({ onLogin }: Props) {
               to="/login?mode=register"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-bold text-slate-950 bg-gradient-to-r from-emerald-300 to-emerald-400 hover:from-emerald-400 hover:to-emerald-500 transition shadow-lg shadow-emerald-500/30"
             >
-              Start free for 6 months <ArrowRight className="w-4 h-4" />
+              Start free <ArrowRight className="w-4 h-4" />
             </Link>
             <a
               href="#pricing"
@@ -126,7 +126,7 @@ export function LandingPage({ onLogin }: Props) {
             </a>
           </div>
           <p className="mt-4 text-center text-xs text-slate-300">
-            No credit card required. Already have an account?{' '}
+            Free forever for up to 10 subcontractors · No credit card required. Already have an account?{' '}
             <Link to="/login" className="text-emerald-300 font-semibold hover:underline">
               Sign in
             </Link>
@@ -416,143 +416,183 @@ export function LandingPage({ onLogin }: Props) {
         <div className="text-center max-w-2xl mx-auto">
           <div className="text-xs font-bold uppercase tracking-wider text-brand-600 font-['JetBrains_Mono']">PRICING</div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2">
-            Simple, honest pricing for every side of the job site.
+            Simple, transparent plans for general contractors.
           </h2>
           <p className="mt-3 text-sm text-slate-500 leading-relaxed">
-            Subcontractors use SafeCOI for free. General Contractors get six months free — no credit card required — and can cancel anytime.
+            Subcontractors never pay. General Contractors start free forever for up to 10 active subs, with transparent pricing as your job sites grow.
           </p>
         </div>
 
-        <div className="mt-12 grid md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
-          {/* Subcontractor */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-card flex flex-col justify-between">
+        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          {/* Free Tier */}
+          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-card flex flex-col justify-between relative hover:border-slate-300 transition">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400 font-['JetBrains_Mono']">FOR SUBCONTRACTORS</div>
-              <h3 className="text-xl font-extrabold text-slate-900 mt-1">Subcontractor</h3>
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-400 font-['JetBrains_Mono']">INDEPENDENT CONTRACTORS</div>
+              <h3 className="text-2xl font-extrabold text-slate-900 mt-1">Free</h3>
               <p className="text-xs text-slate-500 mt-2 min-h-[40px]">
-                Submit your insurance certificate once and keep it ready for any contractor who asks.
+                For independent contractors getting their sub records organized.
               </p>
               <div className="mt-6 flex items-baseline gap-1">
-                <span className="text-4xl font-extrabold text-slate-900 font-['JetBrains_Mono']">$0</span>
-                <span className="text-xs text-slate-400 font-medium">for subcontractors</span>
+                <span className="text-4xl font-black text-slate-900 font-['JetBrains_Mono']">$0</span>
+                <span className="text-xs text-slate-500 font-medium">/ forever</span>
               </div>
-              <div className="text-[11px] text-slate-400 mt-1 font-['JetBrains_Mono']">No subcontractor fees</div>
+              <div className="text-[11px] text-emerald-700 font-semibold mt-1">No credit card required</div>
               <ul className="mt-7 space-y-3 text-xs text-slate-600">
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <span><strong>Free for subcontractors</strong> — no fee to upload or keep certificates on file</span></li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Upload your COI and share it with connected contractors</li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> View expiration dates for certificates on file</li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Self-service upload link for submitting your COI</li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Certificate stored securely, share-ready anytime</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <span><strong>Up to 10 active subs</strong> on file</span></li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> 1 team user account</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Sub upload link (no login for subs)</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> COI storage &amp; document archive</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Expiration tracking &amp; reminders</li>
               </ul>
             </div>
             <Link
-              to="/login"
+              to="/login?mode=register"
               className="mt-8 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold text-slate-900 bg-slate-100 hover:bg-slate-200 transition"
             >
-              Get started
+              Start free
             </Link>
           </div>
 
-          {/* General Contractor — MOST POPULAR */}
-          <div className="rounded-2xl border-2 border-brand-600 bg-white p-7 shadow-xl shadow-brand-500/10 flex flex-col justify-between relative ring-1 ring-brand-500/30">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-600 text-white font-['JetBrains_Mono'] shadow-sm">
-                Most popular
-              </span>
-            </div>
+          {/* Starter Tier */}
+          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-card flex flex-col justify-between relative hover:border-slate-300 transition">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-brand-600 font-['JetBrains_Mono']">FOR GENERAL CONTRACTORS</div>
-              <h3 className="text-xl font-extrabold text-slate-900 mt-1">General Contractor</h3>
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-400 font-['JetBrains_Mono']">GROWING GCS</div>
+              <h3 className="text-2xl font-extrabold text-slate-900 mt-1">Starter</h3>
               <p className="text-xs text-slate-500 mt-2 min-h-[40px]">
-                See every subcontractor COI connected to you in one dashboard, and share compliance with clients whenever you want.
+                For growing general contractors automating insurance renewals.
               </p>
-              <div className="mt-6">
-                <span className="block text-4xl font-extrabold text-slate-900 font-['JetBrains_Mono']">Free</span>
-                <span className="mt-1 block text-xs font-semibold text-emerald-700">for your first 6 months</span>
-                <div className="mt-1.5 flex items-baseline gap-1.5">
-                  <span className="text-base font-bold text-slate-400 line-through decoration-2 font-['JetBrains_Mono']">$10</span>
-                  <span className="text-xs text-slate-500 font-medium">/ month after that</span>
-                </div>
-                <div className="text-[11px] text-slate-400 mt-1 font-['JetBrains_Mono']">No credit card required</div>
+              <div className="mt-6 flex items-baseline gap-1">
+                <span className="text-4xl font-black text-slate-900 font-['JetBrains_Mono']">$29</span>
+                <span className="text-xs text-slate-500 font-medium">/ month</span>
               </div>
+              <div className="text-[11px] text-slate-500 mt-1 font-['JetBrains_Mono']">or 90/yr (2 mos free)</div>
               <ul className="mt-7 space-y-3 text-xs text-slate-600">
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <span><strong>See all subcontractor COIs</strong> connected to you, with status and countdowns</span></li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <span><strong>Optionally share compliance with clients</strong> through privacy-safe links</span></li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Subcontractor contact info is strictly hidden from clients</li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Reminder emails are simulated and are not delivered</li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Printable project reports and compliance scorecards</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <span><strong>Up to 50 active subs</strong> on file</span></li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> 2 team user accounts</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> AI check: limits, dates &amp; endorsements</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Automatic renewal requests to subs</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Workers' comp audit-ready records</li>
               </ul>
             </div>
             <Link
-              to="/login"
+              to="/login?mode=register"
+              className="mt-8 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold text-slate-900 bg-slate-100 hover:bg-slate-200 transition"
+            >
+              Get Starter
+            </Link>
+          </div>
+
+          {/* Pro Tier (Popular) */}
+          <div className="rounded-3xl border-2 border-brand-600 bg-white p-7 shadow-xl flex flex-col justify-between relative">
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-brand-700 text-white font-['JetBrains_Mono'] shadow-sm">
+              MOST POPULAR
+            </div>
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-brand-600 font-['JetBrains_Mono']">COMMERCIAL &amp; RESIDENTIAL</div>
+              <h3 className="text-2xl font-extrabold text-slate-900 mt-1">Pro</h3>
+              <p className="text-xs text-slate-500 mt-2 min-h-[40px]">
+                For commercial &amp; residential GCs with multiple active project sites.
+              </p>
+              <div className="mt-6 flex items-baseline gap-1">
+                <span className="text-4xl font-black text-slate-900 font-['JetBrains_Mono']">$79</span>
+                <span className="text-xs text-slate-500 font-medium">/ month</span>
+              </div>
+              <div className="text-[11px] text-slate-500 mt-1 font-['JetBrains_Mono']">or 90/yr (2 mos free)</div>
+              <ul className="mt-7 space-y-3 text-xs text-slate-600">
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <span><strong>Up to 150 active subs</strong> on file</span></li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <strong>Unlimited team users</strong></li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Project insurance requirements customization</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Endorsements: CG 20 10, CG 20 37, WOS, P&amp;NC</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Deficiency notices emailed to subs</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Audit export (PDF &amp; CSV summaries)</li>
+              </ul>
+            </div>
+            <Link
+              to="/login?mode=register"
               className="mt-8 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition shadow-sm"
             >
-              Start free for 6 months
+              Get Pro
             </Link>
           </div>
 
-          {/* Pro GC */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-card flex flex-col justify-between">
+          {/* Business Tier */}
+          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-card flex flex-col justify-between relative hover:border-slate-300 transition">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400 font-['JetBrains_Mono']">FOR GROWING CONTRACTORS</div>
-              <h3 className="text-xl font-extrabold text-slate-900 mt-1">Pro GC</h3>
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-400 font-['JetBrains_Mono']">MULTI-PROJECT CONTRACTORS</div>
+              <h3 className="text-2xl font-extrabold text-slate-900 mt-1">Business</h3>
               <p className="text-xs text-slate-500 mt-2 min-h-[40px]">
-                For contractors running multiple active jobs, crews, and client stakeholders at once.
+                For large multi-project contractors requiring accounting integrations.
               </p>
               <div className="mt-6 flex items-baseline gap-1">
-                <span className="text-4xl font-extrabold text-slate-900 font-['JetBrains_Mono']">$29</span>
+                <span className="text-4xl font-black text-slate-900 font-['JetBrains_Mono']">$179</span>
                 <span className="text-xs text-slate-400 font-medium">/ month</span>
               </div>
+              <div className="text-[11px] text-slate-500 mt-1 font-['JetBrains_Mono']">or ,790/yr (2 mos free)</div>
               <ul className="mt-7 space-y-3 text-xs text-slate-600">
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Everything in the General Contractor plan</li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Unlimited projects and unlimited subcontractors</li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> View expiration information in the dashboard</li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> CSV/spreadsheet exports for audits</li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Priority support</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <span><strong>Up to 400 active subs</strong> on file</span></li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <strong>Unlimited team users</strong></li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Payment-hold flag on non-compliant subs</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> QuickBooks &amp; Procore integration</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Priority phone &amp; email support</li>
+                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Dedicated onboarding coordinator</li>
               </ul>
             </div>
             <Link
-              to="/login"
+              to="/login?mode=register"
               className="mt-8 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold text-slate-900 bg-slate-100 hover:bg-slate-200 transition"
             >
-              Go Pro
+              Get Business
             </Link>
-          </div>
-
-          {/* Enterprise — custom price */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-card flex flex-col justify-between">
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400 font-['JetBrains_Mono']">FOR LARGE TEAMS</div>
-              <h3 className="text-xl font-extrabold text-slate-900 mt-1">Enterprise</h3>
-              <p className="text-xs text-slate-500 mt-2 min-h-[40px]">
-                Custom limits, carrier-lookup integrations, and SSO for contractors running several entities.
-              </p>
-              <div className="mt-6">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-extrabold text-slate-900 font-['JetBrains_Mono']">Custom</span>
-                </div>
-                <div className="mt-1.5 text-xs text-slate-500 font-medium">Priced to your portfolio</div>
-                <div className="text-[11px] text-slate-400 mt-1 font-['JetBrains_Mono']">Invoice billing available</div>
-              </div>
-              <ul className="mt-7 space-y-3 text-xs text-slate-600">
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Unlimited everything across entities</li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Dedicated onboarding and training</li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> Custom integrations and exports</li>
-                <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> SLA and named account manager</li>
-              </ul>
-            </div>
-            <a
-              href="mailto:info@safecoi.com?subject=SafeCOI%20Enterprise%20pricing"
-              className="mt-8 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold text-slate-900 bg-slate-100 hover:bg-slate-200 transition"
-            >
-              Talk to us
-            </a>
           </div>
         </div>
 
-        <p className="text-center text-xs text-slate-400 mt-8">
-          Client reports are designed to omit subcontractor contact details. Email reminders are simulated and are not delivered.
-        </p>
+        {/* Enterprise banner */}
+        <div className="mt-8 p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <h4 className="text-sm font-bold text-slate-900">Managing more than 400 active subcontractors?</h4>
+            <p className="text-xs text-slate-600 mt-1">We offer custom high-volume enterprise pricing, dedicated compliance coordinators, custom API connectors, and tailored SLAs.</p>
+          </div>
+          <a
+            href="mailto:backoffice@capitalcrestoration.com?subject=SafeCOI%20Enterprise%20Inquiry"
+            className="shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-900 bg-white border border-slate-300 hover:bg-slate-100 transition shadow-sm"
+          >
+            Contact Enterprise Sales
+          </a>
+        </div>
+
+        {/* Validation Add-ons callout */}
+        <div className="mt-8 grid md:grid-cols-2 gap-6">
+          <div className="p-6 rounded-2xl bg-emerald-50/60 border border-emerald-200">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-800 font-['JetBrains_Mono']">
+              <span>HUMAN VERIFICATION ADD-ON</span>
+            </div>
+            <h4 className="text-base font-extrabold text-slate-900 mt-2">Verified COI · $8 / certificate</h4>
+            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+              Compliance specialists directly contact the issuing insurance broker or carrier to confirm coverage is in force, inspect endorsements, and apply an official timestamped badge.
+            </p>
+          </div>
+          <div className="p-6 rounded-2xl bg-sky-50/60 border border-sky-200">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-800 font-['JetBrains_Mono']">
+              <span>FULL-SERVICE OUTSOURCING</span>
+            </div>
+            <h4 className="text-base font-extrabold text-slate-900 mt-2">Managed Compliance · $4 / sub / mo</h4>
+            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+              Complete hands-off compliance ($149/mo min). A dedicated coordinator chases expiring certificates, fixes deficiencies with brokers, and guarantees 100% audit readiness.
+            </p>
+          </div>
+        </div>
+
+        {/* Subcontractor Guarantee & Full Pricing Link */}
+        <div className="mt-8 text-center space-y-3">
+          <p className="text-xs text-slate-600">
+            <strong className="text-slate-900">Subcontractor Guarantee:</strong> Subcontractors never pay anything to submit, view, or update their certificates.
+          </p>
+          <div>
+            <Link to="/pricing" className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 hover:text-brand-800 hover:underline">
+              Compare all plan features &amp; FAQ on our full pricing page <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* FAQ */}

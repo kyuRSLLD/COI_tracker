@@ -75,7 +75,7 @@ export function HowItWorksPage() {
                   to="/login?mode=register"
                   className="bg-amber-450 hover:bg-amber-500 text-brand-950 font-bold px-6 py-3 rounded-lg text-sm transition"
                 >
-                  Start free for 6 months →
+                  Start free →
                 </Link>
                 <Link
                   to="/pricing"
@@ -512,7 +512,7 @@ export function HowItWorksPage() {
                 Try it on your next job
               </h2>
               <p className="mt-3 text-slate-300 text-base sm:text-lg">
-                Free for your first six months. No credit card. Subcontractors never pay.
+                Free for up to 10 subcontractors. No credit card required. Subcontractors never pay.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <Link
