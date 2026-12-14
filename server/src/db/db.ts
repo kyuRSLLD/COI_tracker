@@ -298,7 +298,8 @@ export async function initDatabase(): Promise<void> {
       mrr INTEGER DEFAULT 10,
       status TEXT DEFAULT 'active',
       owner_user_id TEXT,
-      created_at TEXT NOT NULL
+      created_at TEXT NOT NULL,
+      trial_ends_at TEXT
     );
 
     CREATE TABLE IF NOT EXISTS subcontractors (
@@ -711,6 +712,7 @@ export async function initDatabase(): Promise<void> {
       ['auto_verify', 'INTEGER DEFAULT 0'],
       ['has_managed_compliance', 'INTEGER DEFAULT 0'],
       ['active_sub_limit', 'INTEGER'],
+      ['trial_ends_at', 'TEXT'],
     ] as const) {
       if (isPostgres) {
         await dbRun(`ALTER TABLE companies ADD COLUMN IF NOT EXISTS ${col} ${def}`)

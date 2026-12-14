@@ -53,7 +53,7 @@ export const MARKETING_META: Record<string, RouteMeta> = {
   '/pricing': {
     title: 'SafeCOI Pricing \u2014 Simple, Transparent Plans for General Contractors',
     description:
-      'Four straightforward plans: Free up to 10 subs, Starter $29/mo up to 50 subs, Pro $79/mo up to 150 subs, Business $179/mo up to 400 subs. Subcontractors never pay.',
+      'Four straightforward plans: Free up to 10 subs, Starter free for your first 3 months (then $29/mo), Pro $79/mo up to 150 subs, Business $179/mo up to 400 subs. Subcontractors never pay.',
     canonical: 'https://safecoi.com/pricing',
     ogImage: 'https://safecoi.com/articles/assets/og/pricing.png',
   },

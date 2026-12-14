@@ -34,7 +34,7 @@ export const ABOUT_FAQS = [
   },
   {
     q: 'How much does SafeCOI cost?',
-    a: 'SafeCOI has four straightforward plans for general contractors: Free forever for up to 10 active subcontractors, Starter ($29/mo, up to 50 subs), Pro ($79/mo, up to 150 subs), and Business ($179/mo, up to 400 subs). Annual billing includes 2 months free. Subcontractors never pay anything to upload or store their certificates.',
+    a: 'SafeCOI has four straightforward plans for general contractors: Free forever for up to 10 active subcontractors, Starter (free for your first 3 months, then $29/mo, up to 50 subs), Pro ($79/mo, up to 150 subs), and Business ($179/mo, up to 400 subs). Annual billing includes 2 months free. Subcontractors never pay anything to upload or store their certificates.',
   },
 ]
 
@@ -507,7 +507,7 @@ export function AboutPage() {
                     </p>
                   </div>
                   <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-full px-3 py-1 self-start whitespace-nowrap">
-                    from $29/mo (free for 10 subs)
+                    Starter free for 3 mos (or free for 10 subs)
                   </span>
                 </div>
 
@@ -617,7 +617,7 @@ export function AboutPage() {
                 Try SafeCOI on your next job
               </h2>
               <p className="mt-3 text-slate-300 text-base sm:text-lg">
-                Free for up to 10 subcontractors. No credit card required. Subcontractors never pay.
+                Free for up to 10 subcontractors, or try Starter free for 3 months. No credit card required. Subcontractors never pay.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <Link

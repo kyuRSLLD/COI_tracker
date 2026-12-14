@@ -6,6 +6,10 @@ import { MarketingFooter } from '../components/MarketingFooter'
 
 export const PRICING_FAQS = [
   {
+    q: 'How does the Starter 3-month free offer work?',
+    a: 'When you sign up for the Starter plan, your first 3 months are 100% free with full access to all Starter features: up to 50 active subcontractors, automated renewal requests, AI document extraction, deficiency checks, and 2 team accounts. You can cancel at any time during your 90 days with zero commitment. If you choose to continue after 3 months, billing renews at $29/month (or $290/year if paid annually).',
+  },
+  {
     q: 'What counts as an active subcontractor?',
     a: 'An active subcontractor is any subcontractor connected to your account who has at least one certificate of insurance on file or has an open, pending COI request. Archived subcontractors and subcontractors who have completed their project scope and have been archived do not count toward your plan limit.',
   },
@@ -94,7 +98,7 @@ export function PricingPage() {
     <>
       <SEO
         title="SafeCOI Pricing — Simple, Transparent Plans for General Contractors"
-        description="Four straightforward plans: Free up to 10 subs, Starter $29/mo up to 50 subs, Pro $79/mo up to 150 subs, Business $179/mo up to 400 subs. Subcontractors never pay."
+        description="Four straightforward plans: Free up to 10 subs, Starter free for your first 3 months (then $29/mo up to 50 subs), Pro $79/mo up to 150 subs, Business $179/mo up to 400 subs. Subcontractors never pay."
         canonical="https://safecoi.com/pricing"
         ogImage="https://safecoi.com/articles/assets/og/pricing.png"
       />
@@ -114,7 +118,7 @@ export function PricingPage() {
           {/* Guarantee pill */}
           <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>Free plan available · No credit card required · Subcontractors never pay · Cancel anytime</span>
+            <span>Free up to 10 subs · Starter free for your first 3 months · Subcontractors never pay · Cancel anytime</span>
           </div>
 
           {/* Monthly / Annual Billing Toggle */}
@@ -206,29 +210,33 @@ export function PricingPage() {
               </div>
             </div>
 
-            {/* 2. Starter Plan (Most Popular) */}
+            {/* 2. Starter Plan (Most Popular / 3 Months Free) */}
             <div className="flex flex-col rounded-2xl border-2 border-brand-800 bg-white p-6 shadow-md relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-800 text-white text-[11px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full shadow-xs">
-                Most popular
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-800 text-white text-[11px] font-bold uppercase tracking-wider px-3.5 py-0.5 rounded-full shadow-xs flex items-center gap-1.5">
+                <Sparkles className="w-3 h-3 text-amber-300" />
+                <span>First 3 Months Free</span>
               </div>
               <div>
-                <h2 className="text-xl font-bold text-slate-900">Starter</h2>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xl font-bold text-slate-900">Starter</h2>
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-['JetBrains_Mono']">
+                    First 3 mos $0
+                  </span>
+                </div>
                 <p className="text-xs text-slate-500 mt-1 min-h-[32px]">
                   For growing general contractors automating insurance renewals.
                 </p>
-                <div className="mt-4 flex items-baseline gap-1">
-                  {billingCycle === 'monthly' ? (
-                    <>
-                      <span className="text-4xl font-extrabold text-slate-900">${starterPrice}</span>
-                      <span className="text-xs font-semibold text-slate-500">/ month</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-4xl font-extrabold text-slate-900">${starterAnnualMonthly}</span>
-                      <span className="text-xs font-semibold text-slate-500">/ mo</span>
-                      <span className="text-[11px] text-slate-400 ml-1">(${starterAnnualPrice}/yr)</span>
-                    </>
-                  )}
+                <div className="mt-4 flex flex-col">
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-4xl font-extrabold text-emerald-700">$0</span>
+                    <span className="text-xs font-semibold text-slate-500">/ first 3 months</span>
+                    <span className="text-xs font-bold text-slate-400 line-through decoration-2">
+                      ${billingCycle === 'annual' ? starterAnnualMonthly : starterPrice}/mo
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 font-medium mt-1">
+                    then ${billingCycle === 'annual' ? `${starterAnnualMonthly}/mo ($${starterAnnualPrice}/yr)` : `${starterPrice}/month`}
+                  </div>
                 </div>
                 <div className="mt-2 text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-md inline-block">
                   Up to 50 active subs · 2 users
@@ -237,13 +245,13 @@ export function PricingPage() {
 
               <div className="mt-6">
                 <Link
-                  to={`/login?mode=register&plan=Starter&billing=${billingCycle}&price=${billingCycle === 'annual' ? starterAnnualPrice : starterPrice}`}
-                  onClick={() => trackCtaClick('Starter', billingCycle === 'annual' ? starterAnnualPrice : starterPrice)}
+                  to={`/login?mode=register&plan=Starter&billing=${billingCycle}&price=0&trial=3m`}
+                  onClick={() => trackCtaClick('Starter', 0)}
                   className="w-full inline-flex items-center justify-center rounded-xl bg-brand-800 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-900 transition"
                 >
-                  Start with Starter
+                  Start 3 months free
                 </Link>
-                <p className="text-center text-[11px] text-slate-400 mt-1.5">Free signup · Instant access</p>
+                <p className="text-center text-[11px] text-emerald-700 font-medium mt-1.5">Free for 90 days · Cancel anytime</p>
               </div>
 
               <div className="mt-6 pt-6 border-t border-slate-100 flex-1">
@@ -558,6 +566,13 @@ export function PricingPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
+                  <tr>
+                    <td className="p-4 font-semibold text-slate-800">Monthly price</td>
+                    <td className="p-4 text-center font-bold text-slate-700">$0 forever</td>
+                    <td className="p-4 text-center font-bold text-emerald-700 bg-brand-50/30">$0 for 3 mos, then $29/mo</td>
+                    <td className="p-4 text-center font-bold text-slate-700">$79/mo</td>
+                    <td className="p-4 text-center font-bold text-slate-700">$179/mo</td>
+                  </tr>
                   <tr>
                     <td className="p-4 font-semibold text-slate-800">Active subcontractor limit</td>
                     <td className="p-4 text-center font-bold text-slate-700">10</td>

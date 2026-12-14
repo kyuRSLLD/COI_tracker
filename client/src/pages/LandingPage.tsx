@@ -32,7 +32,7 @@ export const LANDING_FAQS = [
   },
   {
     q: 'How does pricing work?',
-    a: 'SafeCOI has four straightforward plans for general contractors: Free forever for up to 10 active subcontractors, Starter (9/mo, up to 50 subs), Pro (9/mo, up to 150 subs), and Business (79/mo, up to 400 subs). Annual billing includes 2 months free. Subcontractors never pay anything to submit or view their certificates. Optional human verification add-ons ( per certificate check, or  per active sub/month for full managed compliance) are available on any paid plan.',
+    a: 'SafeCOI has four straightforward plans for general contractors: Free forever for up to 10 active subcontractors, Starter (free for your first 3 months, then $29/mo, up to 50 subs), Pro ($79/mo, up to 150 subs), and Business ($179/mo, up to 400 subs). Annual billing includes 2 months free. Subcontractors never pay anything to submit or view their certificates. Optional human verification add-ons ($8 per certificate check, or $4 per active sub/month for full managed compliance) are available on any paid plan.',
   },
   {
     q: 'How do I onboard subcontractors?',
@@ -126,7 +126,7 @@ export function LandingPage({ onLogin }: Props) {
             </a>
           </div>
           <p className="mt-4 text-center text-xs text-slate-300">
-            Free forever for up to 10 subcontractors · No credit card required. Already have an account?{' '}
+            Free forever for up to 10 subcontractors · Starter plan free for your first 3 months · No credit card required. Already have an account?{' '}
             <Link to="/login" className="text-emerald-300 font-semibold hover:underline">
               Sign in
             </Link>
@@ -260,7 +260,7 @@ export function LandingPage({ onLogin }: Props) {
               <p className="text-xs text-slate-500 mt-1">Collect · View · Monitor · Share</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold font-['JetBrains_Mono'] bg-emerald-50 text-emerald-800 border border-emerald-200">Free up to 10 subs</span>
-                <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold font-['JetBrains_Mono'] text-brand-700 bg-brand-50 border border-brand-200">Plans from $29/mo</span>
+                <span className="inline-block px-2.5 py-1 rounded-full text-xs font-bold font-['JetBrains_Mono'] text-emerald-800 bg-emerald-50 border border-emerald-200">Starter 3 mos free</span>
               </div>
               <ul className="mt-5 space-y-2 text-xs text-slate-700">
                 <li className="flex gap-2"><span>✓</span><span>Request COIs with personalized magic links</span></li>
@@ -454,18 +454,25 @@ export function LandingPage({ onLogin }: Props) {
           </div>
 
           {/* Starter Tier */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-card flex flex-col justify-between relative hover:border-slate-300 transition">
+          <div className="rounded-3xl border-2 border-brand-800 bg-white p-7 shadow-card flex flex-col justify-between relative hover:border-brand-900 transition">
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-brand-800 text-white font-['JetBrains_Mono'] shadow-sm">
+              FIRST 3 MONTHS FREE
+            </div>
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400 font-['JetBrains_Mono']">GROWING GCS</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-brand-700 font-['JetBrains_Mono']">GROWING GCS</div>
               <h3 className="text-2xl font-extrabold text-slate-900 mt-1">Starter</h3>
               <p className="text-xs text-slate-500 mt-2 min-h-[40px]">
                 For growing general contractors automating insurance renewals.
               </p>
-              <div className="mt-6 flex items-baseline gap-1">
-                <span className="text-4xl font-black text-slate-900 font-['JetBrains_Mono']">$29</span>
-                <span className="text-xs text-slate-500 font-medium">/ month</span>
+              <div className="mt-6 flex flex-col">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-4xl font-black text-emerald-700 font-['JetBrains_Mono']">$0</span>
+                  <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">First 3 months free</span>
+                </div>
+                <div className="text-xs text-slate-500 mt-1 font-['JetBrains_Mono']">
+                  then $29/mo or $290/yr
+                </div>
               </div>
-              <div className="text-[11px] text-slate-500 mt-1 font-['JetBrains_Mono']">or 90/yr (2 mos free)</div>
               <ul className="mt-7 space-y-3 text-xs text-slate-600">
                 <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <span><strong>Up to 50 active subs</strong> on file</span></li>
                 <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> 2 team user accounts</li>
@@ -475,10 +482,10 @@ export function LandingPage({ onLogin }: Props) {
               </ul>
             </div>
             <Link
-              to="/login?mode=register"
-              className="mt-8 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold text-slate-900 bg-slate-100 hover:bg-slate-200 transition"
+              to="/login?mode=register&plan=Starter"
+              className="mt-8 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold text-white bg-brand-800 hover:bg-brand-900 transition shadow-sm"
             >
-              Get Starter
+              Start 3 months free
             </Link>
           </div>
 
@@ -497,7 +504,7 @@ export function LandingPage({ onLogin }: Props) {
                 <span className="text-4xl font-black text-slate-900 font-['JetBrains_Mono']">$79</span>
                 <span className="text-xs text-slate-500 font-medium">/ month</span>
               </div>
-              <div className="text-[11px] text-slate-500 mt-1 font-['JetBrains_Mono']">or 90/yr (2 mos free)</div>
+              <div className="text-[11px] text-slate-500 mt-1 font-['JetBrains_Mono']">or $790/yr (2 mos free)</div>
               <ul className="mt-7 space-y-3 text-xs text-slate-600">
                 <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <span><strong>Up to 150 active subs</strong> on file</span></li>
                 <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <strong>Unlimited team users</strong></li>
@@ -527,7 +534,7 @@ export function LandingPage({ onLogin }: Props) {
                 <span className="text-4xl font-black text-slate-900 font-['JetBrains_Mono']">$179</span>
                 <span className="text-xs text-slate-400 font-medium">/ month</span>
               </div>
-              <div className="text-[11px] text-slate-500 mt-1 font-['JetBrains_Mono']">or ,790/yr (2 mos free)</div>
+              <div className="text-[11px] text-slate-500 mt-1 font-['JetBrains_Mono']">or $1,790/yr (2 mos free)</div>
               <ul className="mt-7 space-y-3 text-xs text-slate-600">
                 <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <span><strong>Up to 400 active subs</strong> on file</span></li>
                 <li className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /> <strong>Unlimited team users</strong></li>

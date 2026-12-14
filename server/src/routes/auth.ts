@@ -116,10 +116,13 @@ authRouter.post('/register', async (req, res) => {
         const selectedPlan = typeof req.body?.plan === 'string' && ['Free', 'Starter', 'Pro', 'Business'].includes(req.body.plan) ? req.body.plan : 'Free'
         const compName = company_name || (fullName + ' Construction')
         const mrr = planToMRR(selectedPlan)
+        const trialEndsAt = selectedPlan === 'Starter'
+          ? new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString()
+          : null
         await tx.run(
-          `INSERT INTO companies (id, name, plan, mrr, status, owner_user_id, created_at, is_test)
-           VALUES (?, ?, ?, ?, 'active', ?, ?, 0)`,
-          [compId, compName, selectedPlan, mrr, id, now]
+          `INSERT INTO companies (id, name, plan, mrr, status, owner_user_id, created_at, is_test, trial_ends_at)
+           VALUES (?, ?, ?, ?, 'active', ?, ?, 0, ?)`,
+          [compId, compName, selectedPlan, mrr, id, now, trialEndsAt]
         )
         // If price test variant was provided, log conversion
         if (req.body?.price_test_variant === '29' || req.body?.price_test_variant === '49') {

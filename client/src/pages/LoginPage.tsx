@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ShieldCheck, ArrowRight, Eye, EyeOff } from 'lucide-react'
+import { ShieldCheck, ArrowRight, Eye, EyeOff, Sparkles } from 'lucide-react'
 import { apiLogin, apiRegister, getToken } from '../api'
 import { formatPhone, US_PHONE_PATTERN } from '../lib/formatPhone'
 import type { User } from '../types'
@@ -14,6 +14,7 @@ export function LoginPage({ onLogin, getSessionVersion }: { onLogin: (session: {
   const [mode, setMode] = useState<'login' | 'register'>(() =>
     new URLSearchParams(window.location.search).get('mode') === 'register' ? 'register' : 'login',
   )
+  const selectedPlan = new URLSearchParams(window.location.search).get('plan') || undefined
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -43,6 +44,7 @@ export function LoginPage({ onLogin, getSessionVersion }: { onLogin: (session: {
             phone: phone.trim(),
             company_name: company.trim() || undefined,
             role,
+            plan: selectedPlan,
           })
       if (getToken() !== startingToken) throw new Error('Your session changed. Please try signing in again.')
       await onLogin(data, startingVersion)
@@ -111,6 +113,18 @@ export function LoginPage({ onLogin, getSessionVersion }: { onLogin: (session: {
                   </div>
                   <p className="text-[10px] text-slate-500">Existing platform administrators should use the normal sign-in form.</p>
                 </fieldset>
+
+                {role === 'gc' && selectedPlan === 'Starter' && (
+                  <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs text-emerald-900 flex items-start gap-2.5">
+                    <Sparkles className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                    <div>
+                      <span className="font-bold">Starter Plan Selected — First 3 Months Free ($0)</span>
+                      <p className="text-[11px] text-emerald-800 mt-0.5">
+                        Enjoy up to 50 active subs, automated renewals, and AI checks free for 90 days. Then standard $29/mo applies. Cancel anytime.
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2">
                   <div className="min-w-0 space-y-1">

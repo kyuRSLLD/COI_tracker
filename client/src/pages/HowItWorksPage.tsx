@@ -512,7 +512,7 @@ export function HowItWorksPage() {
                 Try it on your next job
               </h2>
               <p className="mt-3 text-slate-300 text-base sm:text-lg">
-                Free for up to 10 subcontractors. No credit card required. Subcontractors never pay.
+                Free for up to 10 subcontractors, or try Starter free for 3 months. No credit card required. Subcontractors never pay.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                 <Link
