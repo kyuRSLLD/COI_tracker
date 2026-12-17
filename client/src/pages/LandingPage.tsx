@@ -214,7 +214,7 @@ export function LandingPage({ onLogin }: Props) {
               { num: '04', val: '$0', label: 'Spreadsheets touched this month' },
             ].map((c) => (
               <div key={c.num} className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 shadow-sm">
-                <div className="text-xs text-slate-400 font-medium">{c.num}</div>
+                <div className="text-xs text-slate-500 font-medium">{c.num}</div>
                 <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{c.val}</div>
                 <div className="text-xs text-slate-600 mt-1 leading-snug">{c.label}</div>
               </div>
@@ -343,7 +343,7 @@ export function LandingPage({ onLogin }: Props) {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-400 font-semibold">{f.num}</span>
+                    <span className="text-xs text-slate-500 font-semibold">{f.num}</span>
                     <span className={`w-8 h-8 rounded-lg flex items-center justify-center ${f.tint}`}>
                       <f.icon className="w-4 h-4" />
                     </span>
@@ -448,7 +448,7 @@ export function LandingPage({ onLogin }: Props) {
             {/* Free Tier */}
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between hover:border-slate-300 transition-colors">
               <div>
-                <div className="text-xs font-semibold text-slate-500">Independent contractors</div>
+                <div className="text-xs font-semibold text-slate-600">Independent contractors</div>
                 <h3 className="text-xl font-extrabold text-slate-900 mt-1">Free</h3>
                 <p className="text-xs text-slate-500 mt-1 min-h-[36px]">
                   For independent contractors getting their sub records organized.
@@ -546,14 +546,14 @@ export function LandingPage({ onLogin }: Props) {
             {/* Business Tier */}
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between hover:border-slate-300 transition-colors">
               <div>
-                <div className="text-xs font-semibold text-slate-500">Multi-project contractors</div>
+                <div className="text-xs font-semibold text-slate-600">Multi-project contractors</div>
                 <h3 className="text-xl font-extrabold text-slate-900 mt-1">Business</h3>
                 <p className="text-xs text-slate-500 mt-1 min-h-[36px]">
                   For large multi-project contractors requiring accounting integrations.
                 </p>
                 <div className="mt-5 flex items-baseline gap-1">
                   <span className="text-3xl font-black text-slate-900">$179</span>
-                  <span className="text-xs text-slate-400 font-medium">/ month</span>
+                  <span className="text-xs text-slate-500 font-medium">/ month</span>
                 </div>
                 <div className="text-[11px] text-slate-500 mt-1">or $1,790/yr (2 months free)</div>
                 <ul className="mt-5 space-y-2.5 text-xs text-slate-600">
@@ -727,7 +727,7 @@ export function LandingPage({ onLogin }: Props) {
                 View sample client portal
               </Link>
             </div>
-            <p className="text-xs text-slate-500 mt-5">
+            <p className="text-xs text-slate-400 mt-5">
               Railway deployment-ready, PostgreSQL, AWS S3, and client-safe privacy by design.
             </p>
           </div>
