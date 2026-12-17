@@ -60,6 +60,7 @@ export function HowItWorksPage() {
               <div className="mt-3 sm:mt-4 aspect-video w-full rounded-xl sm:rounded-2xl overflow-hidden bg-slate-950 shadow-md border border-slate-200">
                 <iframe
                   className="w-full h-full"
+                  loading="lazy"
                   src="https://www.youtube-nocookie.com/embed/4om0_NBpwIA?rel=0"
                   title="How SafeCOI works — Product Walkthrough"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -172,7 +173,7 @@ export function HowItWorksPage() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">FEIN / Tax ID:</span>
-                        <span className="font-mono text-slate-400">XX-XXX<span className="bg-slate-900 text-slate-900 rounded px-1 select-none">████</span></span>
+                        <span className="font-mono text-slate-600 font-medium">XX-XXX<span className="bg-slate-900 text-slate-900 rounded px-1 select-none">████</span></span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">Project:</span>
