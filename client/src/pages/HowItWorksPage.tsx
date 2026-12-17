@@ -1,3 +1,4 @@
+/* Hallmark · built: the project · redesign: polish · genre: modern-minimal · job: product walkthrough */
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -72,12 +73,12 @@ export function HowItWorksPage() {
               <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-3">
                 <Link
                   to="/login?mode=register"
-                  className="bg-amber-450 hover:bg-amber-500 text-brand-950 font-bold px-6 py-2.5 sm:py-3 rounded-lg text-sm transition shadow-sm"
+                  className="bg-amber-450 hover:bg-amber-500 active:bg-amber-600 text-brand-950 font-bold px-6 py-2.5 sm:py-3 rounded-lg text-sm transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                 >
-                  Start free →
+                  Start free
                 </Link>
                 <span className="text-xs text-slate-500">
-                  Free forever for up to 10 subs · Starter free for 3 months, then $29/mo ·{' '}
+                  Free forever for up to 10 subs / Starter free for 3 months, then $29/mo /{' '}
                   <Link to="/pricing" className="text-brand-600 hover:underline font-semibold">
                     View all plans
                   </Link>
@@ -147,7 +148,7 @@ export function HowItWorksPage() {
                       "When our insurance auditor came in, having the carrier phone confirmation date logged next to every certificate cleared all 35 trade files without a penalty."
                     </p>
                     <p className="mt-2 font-bold text-slate-900 not-italic">
-                      — Project Manager, Commercial General Contractor (Chicago, IL · 35 trade subcontractors)
+                      Project Manager, Commercial General Contractor (Chicago, IL, 35 trade subcontractors)
                     </p>
                   </div>
                 </div>
@@ -173,7 +174,7 @@ export function HowItWorksPage() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">FEIN / Tax ID:</span>
-                        <span className="font-mono text-slate-600 font-medium">XX-XXX<span className="bg-slate-900 text-slate-900 rounded px-1 select-none">████</span></span>
+                        <span className="text-slate-600 font-medium"><code>XX-XXX<span className="bg-slate-900 text-slate-900 rounded px-1 select-none">████</span></code></span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">Project:</span>
@@ -269,7 +270,7 @@ export function HowItWorksPage() {
                     >
                       <span className="text-sm sm:text-base">{faq.q}</span>
                       <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${openFaq === i ? 'rotate-180' : ''}`}
+                        className={`h-4 w-4 shrink-0 text-slate-400 motion-safe:transition-transform motion-reduce:transition-none ${openFaq === i ? 'rotate-180' : ''}`}
                       />
                     </button>
                     {openFaq === i && (
@@ -289,12 +290,12 @@ export function HowItWorksPage() {
                   <span className="text-xs text-brand-600 font-semibold hover:underline">View text</span>
                 </summary>
                 <div className="mt-4 text-xs sm:text-sm text-slate-700 space-y-3 leading-relaxed border-t border-slate-200 pt-3">
-                  <p><strong>0:00</strong> — Every sub on your job site needs a current certificate of insurance. Chase them by email, and coverage gaps slip through... until an audit finds them. SafeCOI keeps every subcontractor's COI in one place: organized, monitored, and audit-ready.</p>
-                  <p><strong>0:14</strong> — <em>Step 1: Request a COI in seconds.</em> Your sub gets a personal link. No app, no password. They upload their ACORD form, or just snap a photo.</p>
-                  <p><strong>0:26</strong> — <em>Step 2: Track it all.</em> Certificates are sorted by trade, project, and status, with a live expiration countdown so you see gaps before they happen.</p>
-                  <p><strong>0:37</strong> — <em>Step 3: Share with clients, safely.</em> A project scorecard and a printable report, with your sub's contact info kept private.</p>
-                  <p><strong>0:48</strong> — <em>Step 4: Audit export.</em> When audit time comes, export dated COIs, endorsements, and renewal dates in one click.</p>
-                  <p><strong>0:55</strong> — Subs upload free. General contractors start free for 3 months, then just $29 a month. Get audit-ready at SafeCOI.com.</p>
+                  <p><strong>0:00:</strong> Every sub on your job site needs a current certificate of insurance. Chase them by email, and coverage gaps slip through... until an audit finds them. SafeCOI keeps every subcontractor's COI in one place: organized, monitored, and audit-ready.</p>
+                  <p><strong>0:14:</strong> <em>Step 1: Request a COI in seconds.</em> Your sub gets a personal link. No app, no password. They upload their ACORD form, or just snap a photo.</p>
+                  <p><strong>0:26:</strong> <em>Step 2: Track it all.</em> Certificates are sorted by trade, project, and status, with a live expiration countdown so you see gaps before they happen.</p>
+                  <p><strong>0:37:</strong> <em>Step 3: Share with clients, safely.</em> A project scorecard and a printable report, with your sub's contact info kept private.</p>
+                  <p><strong>0:48:</strong> <em>Step 4: Audit export.</em> When audit time comes, export dated COIs, endorsements, and renewal dates in one click.</p>
+                  <p><strong>0:55:</strong> Subs upload free. General contractors start free for 3 months, then just $29 a month. Get audit-ready at SafeCOI.com.</p>
                 </div>
               </details>
             </div>
