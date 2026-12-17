@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  ShieldCheck, ArrowRight, CheckCircle2, Clock, Share2, FileCheck, Users, Lock, ChevronRight, Building, Check, Play, Volume2,
+  ShieldCheck, ArrowRight, CheckCircle2, Clock, Share2, FileCheck, Users, Lock, ChevronRight, Building, Check,
 } from 'lucide-react'
 import { SEO } from '../components/SEO'
 import { MarketingFooter } from '../components/MarketingFooter'
@@ -43,7 +43,6 @@ export const LANDING_FAQS = [
 export function LandingPage({ onLogin }: Props) {
   const navigate = useNavigate()
   const [calcTotal, setCalcTotal] = useState(12)
-  const [isPlayingVideo, setIsPlayingVideo] = useState(false)
   const [calcCompliant, setCalcCompliant] = useState(10)
   const score = calcTotal > 0 ? Math.round((calcCompliant / calcTotal) * 100) : 100
 
@@ -119,6 +118,12 @@ export function LandingPage({ onLogin }: Props) {
             >
               Start free <ArrowRight className="w-4 h-4" />
             </Link>
+            <Link
+              to="/how-it-works"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-bold text-white bg-white/10 hover:bg-white/15 backdrop-blur transition border border-white/15"
+            >
+              Watch the 60-second walkthrough →
+            </Link>
             <a
               href="#pricing"
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-bold text-white bg-white/10 hover:bg-white/15 backdrop-blur transition border border-white/15"
@@ -137,57 +142,6 @@ export function LandingPage({ onLogin }: Props) {
             </Link>{' '}
             — free for subs.
           </p>
-
-          {/* 60-Second Video Walkthrough */}
-          <div className="mt-12 max-w-4xl mx-auto">
-            <div className="text-center mb-3">
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/10 text-emerald-300 border border-emerald-400/25 backdrop-blur font-['JetBrains_Mono'] shadow-sm">
-                <Play className="w-3.5 h-3.5 fill-current" />
-                See how it works in 60 seconds
-              </span>
-            </div>
-            <div className="relative aspect-video rounded-3xl bg-slate-900/90 p-2 sm:p-3 ring-1 ring-white/15 shadow-2xl overflow-hidden group">
-              {isPlayingVideo ? (
-                <iframe
-                  className="w-full h-full rounded-2xl"
-                  src="https://www.youtube-nocookie.com/embed/4om0_NBpwIA?autoplay=1&rel=0&modestbranding=1"
-                  title="SafeCOI Product Walkthrough — See how it works in 60 seconds"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setIsPlayingVideo(true)}
-                  aria-label="Play 60-second SafeCOI walkthrough video with sound"
-                  className="relative w-full h-full rounded-2xl overflow-hidden cursor-pointer block focus:outline-none focus:ring-2 focus:ring-emerald-400 group text-left"
-                >
-                  <img
-                    src="/safecoi-video-thumbnail.jpg"
-                    onError={(e) => {
-                      e.currentTarget.src = 'https://img.youtube.com/vi/4om0_NBpwIA/maxresdefault.jpg'
-                    }}
-                    alt="SafeCOI 60-second product walkthrough"
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-102"
-                  />
-                  <div className="absolute inset-0 bg-slate-950/30 group-hover:bg-slate-950/15 transition-colors flex flex-col items-center justify-center">
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white text-slate-950 flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform ring-4 ring-white/30">
-                      <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-slate-950 ml-1" />
-                    </div>
-                  </div>
-                  <div className="absolute bottom-3 left-3 right-3 sm:bottom-5 sm:left-5 sm:right-5 flex items-center justify-between pointer-events-none">
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur border border-white/10 text-white text-xs font-semibold">
-                      <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Watch with sound (60 sec)</span>
-                    </div>
-                    <div className="px-2.5 py-1.5 rounded-xl bg-slate-950/80 backdrop-blur border border-white/10 text-slate-300 text-xs font-['JetBrains_Mono']">
-                      1:00
-                    </div>
-                  </div>
-                </button>
-              )}
-            </div>
-          </div>
 
           {/* Product mockup frame */}
           <div className="mt-14 max-w-5xl mx-auto rounded-3xl bg-slate-900/80 p-3 sm:p-5 ring-1 ring-white/15 shadow-2xl">
