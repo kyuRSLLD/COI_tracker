@@ -7,6 +7,7 @@ import {
   FileText,
   PhoneCall,
   Clock,
+  Play,
 } from 'lucide-react'
 import { SEO } from '../components/SEO'
 import { MarketingFooter } from '../components/MarketingFooter'
@@ -36,6 +37,7 @@ export const HOW_IT_WORKS_FAQS = [
 
 export function HowItWorksPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const [isPlaying, setIsPlaying] = useState(false)
 
   return (
     <>
@@ -57,16 +59,41 @@ export function HowItWorksPage() {
                 Watch how general contractors collect subcontractor certificates, track expiration dates, and produce audit-ready compliance reports in 60 seconds.
               </p>
 
-              {/* 16:9 Direct Demo Player (Embedded directly in HTML) */}
-              <div className="mt-3 sm:mt-4 aspect-video w-full rounded-xl sm:rounded-2xl overflow-hidden bg-slate-950 shadow-md border border-slate-200">
-                <iframe
-                  className="w-full h-full"
-                  loading="lazy"
-                  src="https://www.youtube-nocookie.com/embed/4om0_NBpwIA?rel=0"
-                  title="How SafeCOI works — Product Walkthrough"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
+              {/* 16:9 Demo Video (YouTube Facade Pattern for sub-1.5s mobile LCP) */}
+              <div className="mt-3 sm:mt-4 aspect-video w-full rounded-xl sm:rounded-2xl overflow-hidden bg-slate-950 shadow-md border border-slate-200 relative">
+                {isPlaying ? (
+                  <iframe
+                    className="w-full h-full"
+                    src="https://www.youtube-nocookie.com/embed/4om0_NBpwIA?autoplay=1&rel=0"
+                    title="How SafeCOI works — Product Walkthrough"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsPlaying(true)}
+                    aria-label="Play SafeCOI 60-second product walkthrough video"
+                    className="w-full h-full relative block group cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                  >
+                    <img
+                      src="/walkthrough-poster.webp"
+                      alt="How SafeCOI works — Product Walkthrough"
+                      {...{ fetchpriority: 'high' }}
+                      width={1280}
+                      height={720}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-slate-950/25 group-hover:bg-slate-950/15 transition-colors flex items-center justify-center">
+                      <div className="w-14 h-14 sm:w-18 sm:h-18 rounded-full bg-white text-slate-900 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform duration-200">
+                        <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-current ml-0.5 text-slate-900" />
+                      </div>
+                    </div>
+                    <span className="absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 px-2 py-1 bg-slate-950 text-white text-[11px] sm:text-xs font-medium rounded shadow-sm">
+                      1:00
+                    </span>
+                  </button>
+                )}
               </div>
 
               {/* Single Amber Start Free Button */}

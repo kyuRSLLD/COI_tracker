@@ -50,6 +50,12 @@ for (const route of PRERENDER_ROUTES) {
   if (ld) {
     html = html.replace('</head>', `    <script type="application/ld+json">${ld}</script>\n  </head>`)
   }
+  if (route === '/how-it-works') {
+    html = html.replace(
+      '</head>',
+      `    <link rel="preload" as="image" href="/walkthrough-poster.webp" fetchpriority="high" />\n    <link rel="preconnect" href="https://www.youtube-nocookie.com" />\n  </head>`
+    )
+  }
   const out = path.join(dist, 'prerendered', file)
   fs.mkdirSync(path.dirname(out), { recursive: true })
   fs.writeFileSync(out, html)
