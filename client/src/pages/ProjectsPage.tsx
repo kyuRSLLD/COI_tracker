@@ -1,10 +1,9 @@
 import { Button } from '../components/Button'
 import { useState, useEffect } from 'react'
-import { Plus, Share2, Users, ExternalLink, Trash2, Check, FolderKanban } from 'lucide-react'
+import { Plus, Users, ExternalLink, Trash2, Check, FolderKanban } from 'lucide-react'
 import type { Project, Subcontractor } from '../types'
 import { apiProjects, apiSubcontractors } from '../api'
 import { ProjectModal } from '../components/ProjectModal'
-import { ShareModal } from '../components/ShareModal'
 import { ComplianceScore } from '../components/ComplianceScore'
 
 export function ProjectsPage() {
@@ -13,7 +12,6 @@ export function ProjectsPage() {
   const [loading, setLoading] = useState(true)
   const [projectModal, setProjectModal] = useState(false)
   const [editProject, setEditProject] = useState<Project | null>(null)
-  const [shareProject, setShareProject] = useState<Project | null>(null)
   const [assignProject, setAssignProject] = useState<Project | null>(null)
   const [selectedSubId, setSelectedSubId] = useState('')
   const [toast, setToast] = useState<string | null>(null)
@@ -96,12 +94,6 @@ export function ProjectsPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
-                      onClick={() => setShareProject(p)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-sm"
-                    >
-                      <Share2 className="w-3.5 h-3.5" /> Create client share link
-                    </button>
-                    <button
                       onClick={() => { setEditProject(p); setProjectModal(true) }}
                       className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200"
                     >
@@ -117,26 +109,12 @@ export function ProjectsPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                  <div className="md:col-span-2">
-                    <ComplianceScore
-                      scorecard={sc}
-                      title={`${p.name} compliance`}
-                      subtitle={`${p.sub_count || 0} subcontractors assigned to this job`}
-                    />
-                  </div>
-                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-                    <div className="font-bold text-slate-700">Client sharing status</div>
-                    <div className="text-slate-500">
-                      {p.share_count ? `${p.share_count} active client link(s)` : 'No share link created yet'}
-                    </div>
-                    <button
-                      onClick={() => setShareProject(p)}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-brand-700 bg-white border border-brand-200 hover:bg-brand-50"
-                    >
-                      <Share2 className="w-3 h-3" /> Get share link
-                    </button>
-                  </div>
+                <div className="w-full">
+                  <ComplianceScore
+                    scorecard={sc}
+                    title={`${p.name} compliance`}
+                    subtitle={`${p.sub_count || 0} subcontractors assigned to this job`}
+                  />
                 </div>
 
                 {p.notes && <p className="text-xs text-slate-600 italic">{p.notes}</p>}
@@ -179,12 +157,6 @@ export function ProjectsPage() {
         onClose={() => setProjectModal(false)}
         project={editProject}
         onSaved={() => { showToast('Project saved'); load() }}
-      />
-      <ShareModal
-        project={shareProject}
-        open={Boolean(shareProject)}
-        onClose={() => setShareProject(null)}
-        onCreated={() => { showToast('Client link generated'); load() }}
       />
     </div>
   )

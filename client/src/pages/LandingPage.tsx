@@ -14,8 +14,8 @@ interface Props {
 
 export const LANDING_FAQS = [
   {
-    q: 'How does client-safe sharing protect contractor relationships?',
-    a: 'The client report uses anonymous subcontractor labels and may show coverage details, dates, and statuses. It omits subcontractor names, trade, contact details, policy numbers, and carrier information. The report is not verification of insurance.',
+    q: 'What endorsements does SafeCOI verify on subcontractor certificates?',
+    a: 'SafeCOI checks critical commercial construction endorsements including Additional Insured (CG 20 10 ongoing operations and CG 20 37 completed operations), Waiver of Subrogation, and Primary and Non-Contributory wording across General Liability, Workers’ Comp, Auto, and Umbrella policies.',
   },
   {
     q: 'Do subcontractors need to create an account?',
@@ -65,9 +65,9 @@ export function LandingPage({ onLogin }: Props) {
     },
     {
       num: '04',
-      title: 'Client-safe compliance sharing',
-      body: 'Share real-time project scorecards with project owners and clients. Subcontractor identity and direct contact information remain strictly private to protect your contractor relationships.',
-      icon: Share2,
+      title: 'Automated renewal chasing',
+      body: 'Automatic renewal requests trigger 30, 15, and 0 days before expiration. Subcontractors upload updated certificates directly from their phone with zero login required.',
+      icon: Clock,
       tint: 'bg-brand-50 text-brand-700',
       highlight: true,
     },
@@ -254,30 +254,30 @@ export function LandingPage({ onLogin }: Props) {
         <section id="how-it-works" className="max-w-5xl mx-auto px-4 sm:px-6 py-16">
           <div className="text-left max-w-2xl">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              All three sides of compliance, one place
+              Two sides of contractor compliance, zero friction
             </h2>
             <p className="text-sm text-slate-600 mt-2">
-              Insurance tracking connects general contractor, subcontractor, and client with clear roles and strong privacy walls.
+              General contractors stay audit-ready with zero manual chasing. Subcontractors upload in 60 seconds with no app or password required.
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
               <div>
                 <div className="w-10 h-10 rounded-xl bg-brand-100 text-brand-800 flex items-center justify-center font-bold text-sm">
                   GC
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 mt-3">General contractor</h3>
-                <p className="text-xs text-slate-500 mt-1">Collect, view, monitor, and share</p>
+                <p className="text-xs text-slate-500 mt-1">Collect, verify, monitor, and export</p>
                 <div className="mt-3 flex flex-wrap items-center gap-1.5">
                   <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">Free up to 10 subs</span>
                   <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">Starter 3 months free</span>
                 </div>
                 <ul className="mt-4 space-y-2 text-xs text-slate-700">
                   <li className="flex gap-2"><span className="text-emerald-600 font-bold">✓</span><span>Request COIs with personalized magic links</span></li>
-                  <li className="flex gap-2"><span className="text-emerald-600 font-bold">✓</span><span>View submitted coverage details</span></li>
+                  <li className="flex gap-2"><span className="text-emerald-600 font-bold">✓</span><span>AI verification of policy limits and endorsements</span></li>
                   <li className="flex gap-2"><span className="text-emerald-600 font-bold">✓</span><span>Expiration countdowns and automated tracking</span></li>
-                  <li className="flex gap-2"><span className="text-emerald-600 font-bold">✓</span><span>Generate client-safe project portals in one click</span></li>
+                  <li className="flex gap-2"><span className="text-emerald-600 font-bold">✓</span><span>One-click audit export for Workers’ Comp &amp; GL</span></li>
                 </ul>
               </div>
             </div>
@@ -288,34 +288,15 @@ export function LandingPage({ onLogin }: Props) {
                   SUB
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 mt-3">Subcontractor</h3>
-                <p className="text-xs text-slate-500 mt-1">Upload, confirm, and stay active</p>
+                <p className="text-xs text-slate-500 mt-1">Upload once and stay compliant</p>
                 <div className="mt-3">
                   <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-800 border border-sky-200">Free for subcontractors</span>
                 </div>
                 <ul className="mt-4 space-y-2 text-xs text-slate-700">
                   <li className="flex gap-2"><span className="text-sky-600 font-bold">✓</span><span>Open the link with no app or password</span></li>
-                  <li className="flex gap-2"><span className="text-sky-600 font-bold">✓</span><span>Enter policy number, carrier, and limits in minutes</span></li>
-                  <li className="flex gap-2"><span className="text-sky-600 font-bold">✓</span><span>Attach ACORD PDF or photo right from your phone</span></li>
+                  <li className="flex gap-2"><span className="text-sky-600 font-bold">✓</span><span>Snap a photo or upload an ACORD 25 PDF</span></li>
+                  <li className="flex gap-2"><span className="text-sky-600 font-bold">✓</span><span>Auto-fill extracts carrier, policy #, and limits</span></li>
                   <li className="flex gap-2"><span className="text-sky-600 font-bold">✓</span><span>View expiration dates for certificates on file</span></li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-sm">
-                  CLI
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 mt-3">Client or owner</h3>
-                <p className="text-xs text-slate-500 mt-1">View, share, and print</p>
-                <div className="mt-3">
-                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">Shared by your general contractor</span>
-                </div>
-                <ul className="mt-4 space-y-2 text-xs text-slate-700">
-                  <li className="flex gap-2"><span className="text-emerald-600 font-bold">✓</span><span>Live project scorecard (such as 86% compliant)</span></li>
-                  <li className="flex gap-2"><span className="text-emerald-600 font-bold">✓</span><span>Available coverage details at a glance</span></li>
-                  <li className="flex gap-2"><span className="text-emerald-600 font-bold">✓</span><span>Print-ready compliance report for the job file</span></li>
-                  <li className="flex gap-2"><span className="text-emerald-600 font-bold">✓</span><span className="font-semibold text-emerald-800">Subcontractor contact info remains strictly private</span></li>
                 </ul>
               </div>
             </div>

@@ -151,9 +151,9 @@ export function HowItWorksPage() {
                     <div className="py-4 flex items-start gap-3">
                       <span className="text-xs font-bold font-mono text-brand-600 mt-0.5">03</span>
                       <div>
-                        <strong className="text-slate-900 text-sm">Share:</strong>{' '}
+                        <strong className="text-slate-900 text-sm">Verify:</strong>{' '}
                         <span className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                          Generate client-safe project scorecards and printable compliance reports that keep your subcontractors' direct contact details strictly private.
+                          AI and compliance specialists verify policy limits and required endorsements (CG 20 10 / CG 20 37) with issuing carriers, logging every contact attempt.
                         </span>
                       </div>
                     </div>
@@ -320,7 +320,7 @@ export function HowItWorksPage() {
                   <p><strong>0:00:</strong> Every sub on your job site needs a current certificate of insurance. Chase them by email, and coverage gaps slip through... until an audit finds them. SafeCOI keeps every subcontractor's COI in one place: organized, monitored, and audit-ready.</p>
                   <p><strong>0:14:</strong> <em>Step 1: Request a COI in seconds.</em> Your sub gets a personal link. No app, no password. They upload their ACORD form, or just snap a photo.</p>
                   <p><strong>0:26:</strong> <em>Step 2: Track it all.</em> Certificates are sorted by trade, project, and status, with a live expiration countdown so you see gaps before they happen.</p>
-                  <p><strong>0:37:</strong> <em>Step 3: Share with clients, safely.</em> A project scorecard and a printable report, with your sub's contact info kept private.</p>
+                  <p><strong>0:37:</strong> <em>Step 3: Carrier verification.</em> Our compliance team contacts the issuing insurer to confirm policies are in force and endorsements match, logging every attempt with time stamps.</p>
                   <p><strong>0:48:</strong> <em>Step 4: Audit export.</em> When audit time comes, export dated COIs, endorsements, and renewal dates in one click.</p>
                   <p><strong>0:55:</strong> Subs upload free. General contractors start free for 3 months, then just $29 a month. Get audit-ready at SafeCOI.com.</p>
                 </div>
